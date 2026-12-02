@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מפת הדרכים – פרויקט סימולציה "פיקס לפני הפסט"</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c2330;--mut:#5d6778;--line:#9aa4b5;--bd:#d9dee7;--accent:#2563eb;--halo:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--fg:#e6e9ef;--mut:#9aa4b5;--line:#6c778a;--bd:#2c3442;--accent:#6ea0ff;--halo:#1b2029}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Heebo,system-ui,Arial,sans-serif;font-size:14px}
+header{padding:14px 20px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+h1{font-size:19px;margin:0}
+.sub{color:var(--mut);font-size:12.5px}
+.tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.tab{border:1px solid var(--bd);border-bottom:none;background:transparent;color:var(--mut);padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit;font-weight:500}
+.tab[aria-selected=true]{background:var(--card);color:var(--fg);font-weight:700;box-shadow:0 2px 0 var(--card)}
+.wrap{display:flex;flex-direction:row;gap:12px;padding:12px 20px 20px;align-items:stretch}
+.stage{flex:1;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:10px;position:relative;overflow:hidden;height:calc(100vh - 150px);min-height:560px}
+.stage svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.stage svg.drag{cursor:grabbing}
+.tools{position:absolute;top:8px;left:8px;display:flex;gap:4px;z-index:3;flex-wrap:wrap;max-width:70%}
+.tools button{border:1px solid var(--bd);background:var(--card);color:var(--fg);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit;font-size:12.5px}
+.tools button:hover{border-color:var(--accent)}
+.side{width:340px;flex:none;display:flex;flex-direction:column;gap:10px;height:calc(100vh - 150px);min-height:560px;overflow:auto}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px 14px}
+.panel h3{margin:0 0 6px;font-size:15px}
+.panel h4{margin:10px 0 3px;font-size:12.5px;color:var(--mut);font-weight:700}
+.panel p,.panel li{font-size:13px;line-height:1.55;margin:3px 0}
+.panel ul{margin:3px 0;padding-inline-start:18px}
+.chip{display:inline-block;font-size:11.5px;border:1px solid var(--bd);border-radius:20px;padding:1px 9px;margin:2px 3px 2px 0;color:var(--mut)}
+.chip.g{border-color:#16a34a;color:#16a34a}.chip.f{border-color:#d97706;color:#d97706}.chip.h{border-color:#e11d48;color:#e11d48}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-inline-end:5px;vertical-align:-2px;border:2px solid}
+.hint{color:var(--mut);font-size:12.5px}
+table.wl{border-collapse:collapse;width:100%;font-size:12.5px}
+table.wl td,table.wl th{border-bottom:1px solid var(--bd);padding:3px 4px;text-align:start}
+.bar{height:8px;border-radius:4px;display:inline-block;vertical-align:middle}
+/* svg */
+.n rect.b,.n polygon.b,.n path.b{fill:color-mix(in srgb,var(--c) 14%,var(--card));stroke:var(--c);stroke-width:1.6}
+.n text{fill:var(--fg);font-family:Heebo,system-ui,Arial,sans-serif}
+.n .t{font-weight:700;font-size:12.5px}.n .s{font-size:11px;fill:var(--mut)}
+.n{cursor:pointer}.n:hover .b{stroke-width:2.6}
+.n.sel .b{stroke-width:3.2;filter:drop-shadow(0 0 4px var(--c))}
+.n.dim{opacity:.45}
+.n.end .b{fill:color-mix(in srgb,var(--c) 26%,var(--card))}
+.n.ghost .b{stroke-dasharray:5 3}
+.badge{font-size:10px;fill:#fff}
+.tg rect{fill:var(--c)}
+.e path.p{fill:none;stroke:var(--line);stroke-width:1.5}
+.e.dash path.p{stroke-dasharray:6 4}
+.e.loop path.p{stroke:#d97706;stroke-width:1.8}
+.e.hl path.p{stroke:var(--accent);stroke-width:2.6}
+.e.dimm{opacity:.2}
+.e text{font-size:10.5px;fill:var(--mut);paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+.band text{font-size:12px;fill:var(--mut);font-family:Heebo,system-ui,sans-serif}
+.band .lab{font-weight:700;font-size:12.5px}
+.tgl{cursor:pointer}
+.c-in{--c:#2563eb}.c-spec{--c:#7c3aed}.c-build{--c:#0d9488}.c-eval{--c:#d97706}.c-alt{--c:#16a34a}.c-out{--c:#e11d48}
+.c-st{--c:#2563eb}.c-dec{--c:#d97706}.c-ok{--c:#16a34a}.c-bad{--c:#dc2626}.c-neu{--c:#64748b}.c-q{--c:#7c3aed}.c-arr{--c:#0891b2}
+.o1{--c:#2563eb}.o2{--c:#16a34a}.o3{--c:#7c3aed}.o4{--c:#ea580c}.o5{--c:#475569}.og{--c:#e11d48}
+@media (max-width:900px){.wrap{flex-direction:column}.side{width:auto;height:auto}.stage{height:70vh}}
+</style>
+</head>
+<body>
+<header>
+  <h1>מפת הדרכים של הפרויקט – מעבדת התיקונים "פיקס לפני הפסט"</h1>
+  <span class="sub">נבנה מתוך Project2027A.pdf בלבד · מסמך חי: יתעדכן עם כל שלב מאושר · גרסה 0.1 – טיוטה לאישור הקבוצה</span>
+</header>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" data-i="0" aria-selected="true">1 · מבנה הפרויקט</button>
+  <button class="tab" role="tab" data-i="1" aria-selected="false">2 · שלבי העבודה והלו"ז</button>
+  <button class="tab" role="tab" data-i="2" aria-selected="false">3 · זרימת המערכת המדומה</button>
+</div>
+<div class="wrap">
+  <div class="stage">
+    <div class="tools">
+      <button data-a="in">＋ הגדל</button><button data-a="out">－ הקטן</button><button data-a="fit">התאם למסך</button>
+      <button data-a="expand">הרחב הכול</button><button data-a="collapse">כווץ הכול</button>
+      <button data-a="deps" id="depsBtn" style="display:none">הצג/הסתר תלויות</button>
+    </div>
+    <svg id="svg" role="img" aria-label="תרשים אינטראקטיבי"><defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+    </defs><g id="world"></g></svg>
+  </div>
+  <aside class="side">
+    <div class="panel" id="detail"><h3>לחצו על רכיב</h3><p class="hint">לחיצה על רכיב פותחת כאן הסבר מפורט. גרירה – הזזת התרשים · גלגלת/כפתורים – הגדלה והקטנה. רכיבים עם סימן ⊕/⊖ ניתנים להרחבה וכיווץ.</p></div>
+    <div class="panel" id="legend"></div>
+    <div class="panel" id="extra" style="display:none"></div>
+  </aside>
+</div>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const $=s=>document.querySelector(s);
+function E(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function wrap(text,max){if(!text)return[];const out=[];for(const para of String(text).split("\n")){let line="";for(const w of para.split(" ")){if((line+" "+w).trim().length>max&&line){out.push(line);line=w}else line=(line+" "+w).trim()}out.push(line)}return out}
+const TAGS={given:'<span class="chip g">התפלגות נתונה בהוראות</span>',fit:'<span class="chip f">להתאמה מנתוני האקסל</span>',hyp:'<span class="chip h">נקודת לחץ אפשרית – השערה בלבד, תיבדק בסימולציה</span>'};
+
+/* ======================= Engine ======================= */
+class Diagram{
+  constructor(def){this.def=def;this.nodes=def.nodes||[];this.edges=def.edges||[];this.collapsed=new Set(def.collapsed||[]);this.sel=null;this.t={k:1,x:0,y:0};this.showDeps=true}
+  vis(n){return !(n.group&&this.collapsed.has(n.group))&&!(n.group2&&this.collapsed.has(n.group2))}
+  measure(n){
+    if(n.fixed)return;
+    const cw=n.shape==='bar'?6.2:6.9;const maxc=Math.max(6,Math.floor((n.w-16)/cw));
+    n._t=wrap(n.title,maxc);n._s=wrap(n.sub,Math.floor((n.w-16)/5.9));
+    if(!n.h)n.h=Math.max(n.minh||0,12+n._t.length*15+n._s.length*13.5+(n._s.length?4:0))
+  }
+  layoutAll(){this.nodes.forEach(n=>{if(!n.fixed){n._t=null}});this.nodes.forEach(n=>{if(!n.fixed){if(!n.hfix)n.h=n.hinit||0;this.measure(n)}});if(this.def.layout)this.def.layout(this)}
+  pt(n,side,off=0){const x=n.x,y=n.y,w=n.w,h=n.h;
+    if(side==='b')return[x+w/2+off,y+h];if(side==='t')return[x+w/2+off,y];if(side==='l')return[x,y+h/2+off];return[x+w,y+h/2+off]}
+  route(e,a,b){
+    let s=e.s;if(!s){const ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;
+      if(b.y>a.y+a.h-4)s='bt';else if(b.y+b.h<a.y+4)s='tb';else s=bx<ax?'lr':'rl'}
+    const p1=this.pt(a,s[0],e.fo||0),p2=this.pt(b,s[1],e.ti||0);let pts=[p1];
+    if(e.via){e.via.forEach(p=>pts.push(p))}else{
+      const v1=s[0]==='b'||s[0]==='t',v2=s[1]==='b'||s[1]==='t';
+      if(v1&&v2){const ym=e.m!=null?e.m:(p1[1]+p2[1])/2;pts.push([p1[0],ym],[p2[0],ym])}
+      else if(!v1&&!v2){const xm=e.m!=null?e.m:(p1[0]+p2[0])/2;pts.push([xm,p1[1]],[xm,p2[1]])}
+      else if(v1&&!v2)pts.push([p1[0],p2[1]]);else pts.push([p2[0],p1[1]])}
+    pts.push(p2);return pts}
+  render(svgWorld){
+    this.layoutAll();const g=svgWorld;g.innerHTML="";this.g=g;
+    const bandsG=E('g',{},g),edgesG=E('g',{},g),nodesG=E('g',{},g);
+    if(this.def.decor)this.def.decor(this,bandsG);
+    this.edgeEls=[];this.nodeEls={};
+    this.edges.forEach(e=>{const a=this.byId(e.from),b=this.byId(e.to);if(!a||!b||!this.vis(a)||!this.vis(b))return;
+      if(e.dep&&!this.showDeps)return;
+      const pts=this.route(e,a,b);const eg=E('g',{class:'e '+(e.type||'')},edgesG);
+      const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+      E('path',{class:'p',d,'marker-end':'url(#ar)'},eg);
+      if(e.label){let bi=0,bl=-1;for(let i=0;i<pts.length-1;i++){const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);if(l>bl){bl=l;bi=i}}
+        const mx=(pts[bi][0]+pts[bi+1][0])/2,my=(pts[bi][1]+pts[bi+1][1])/2;const t=E('text',{x:mx,y:my-4,'text-anchor':'middle'},eg);
+        (e.label+"").split("\n").forEach((ln,i)=>{const ts=E('tspan',{x:mx,dy:i?12:0},t);ts.textContent=ln})}
+      eg._e=e;this.edgeEls.push(eg)});
+    this.nodes.forEach(n=>{if(!this.vis(n))return;nodesG.appendChild(this.drawNode(n))});
+    this.applySel();
+  }
+  byId(id){return this.nodes.find(n=>n.id===id)}
+  drawNode(n){
+    const g=E('g',{class:'n '+(n.cls||'c-neu')+(n.end?' end':'')+(n.ghost?' ghost':''),transform:`translate(${n.x},${n.y})`});
+    n._g=g;this.nodeEls[n.id]=g;
+    const w=n.w,h=n.h;
+    if(n.shape==='dec'){E('polygon',{class:'b',points:`${w/2},0 ${w},${h/2} ${w/2},${h} 0,${h/2}`},g)}
+    else if(n.shape==='gate'){E('polygon',{class:'b',points:`${w/2},0 ${w},${h/2} ${w/2},${h} 0,${h/2}`},g)}
+    else E('rect',{class:'b',width:w,height:h,rx:n.shape==='end'?h/2.4:8},g);
+    if(n.shape!=='gate'){
+      const tl=n._t||[],sl=n._s||[];const total=tl.length*15+sl.length*13.5;let y=(h-total)/2+11.5;
+      const tx=E('text',{x:w/2,y,'text-anchor':'middle',class:'t'},g);
+      tl.forEach((l,i)=>{const ts=E('tspan',{x:w/2,dy:i?15:0},tx);ts.textContent=l});
+      y+=(tl.length-1)*15+15;
+      if(sl.length){const sx=E('text',{x:w/2,y:y+1,'text-anchor':'middle',class:'s'},g);sl.forEach((l,i)=>{const ts=E('tspan',{x:w/2,dy:i?13.5:0},sx);ts.textContent=l})}
+    }
+    if(n.hyp){const b=E('g',{},g);E('rect',{x:w-44,y:-9,width:42,height:16,rx:8,fill:'#e11d48'},b);const t=E('text',{x:w-23,y:3,'text-anchor':'middle',class:'badge'},b);t.textContent='השערה'}
+    if(n.toggle){const open=!this.collapsed.has(n.toggle);const b=E('g',{class:'tgl'},g);E('circle',{cx:12,cy:0,r:10,fill:'var(--card)',stroke:'var(--c)','stroke-width':1.6},b);
+      const t=E('text',{x:12,y:4.5,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'var(--c)',style:'fill:var(--c)'},b);t.textContent=open?'⊖':'⊕';
+      b.addEventListener('click',ev=>{ev.stopPropagation();this.toggle(n.toggle)});
+      b.addEventListener('pointerdown',ev=>ev.stopPropagation())}
+    g.addEventListener('click',()=>this.select(n.id));
+    return g}
+  toggle(id){this.collapsed.has(id)?this.collapsed.delete(id):this.collapsed.add(id);this.render(this.g);this.fitIfNeeded&&this.fitIfNeeded()}
+  select(id){this.sel=this.sel===id?null:id;this.applySel();showDetail(this)}
+  applySel(){
+    const id=this.sel;Object.values(this.nodeEls).forEach(g=>g.classList.remove('sel','dim'));this.edgeEls.forEach(e=>e.classList.remove('hl','dimm'));
+    if(!id||!this.nodeEls[id])return;const rel=new Set([id]);
+    this.edgeEls.forEach(eg=>{const e=eg._e;if(e.from===id||e.to===id){eg.classList.add('hl');rel.add(e.from);rel.add(e.to)}else eg.classList.add('dimm')});
+    Object.entries(this.nodeEls).forEach(([k,g])=>{if(k===id)g.classList.add('sel');else if(!rel.has(k))g.classList.add('dim')})}
+  bbox(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;this.nodes.forEach(n=>{if(!this.vis(n))return;x0=Math.min(x0,n.x);y0=Math.min(y0,n.y);x1=Math.max(x1,n.x+n.w);y1=Math.max(y1,n.y+n.h)});
+    if(this.def.extent){const e=this.def.extent(this);x0=Math.min(x0,e[0]);y0=Math.min(y0,e[1]);x1=Math.max(x1,e[2]);y1=Math.max(y1,e[3])}
+    return[x0-30,y0-30,x1+30,y1+30]}
+}
+
+/* view (pan/zoom) */
+const svg=$('#svg'),world=$('#world');let cur=null;
+function applyT(){const t=cur.t;world.setAttribute('transform',`translate(${t.x},${t.y}) scale(${t.k})`)}
+function fit(){const r=svg.getBoundingClientRect();const b=cur.bbox();const k=cur.def.fitW?Math.min(r.width/(b[2]-b[0]),1.4):Math.min(r.width/(b[2]-b[0]),r.height/(b[3]-b[1]),1.4);
+  cur.t={k,x:(r.width-(b[2]-b[0])*k)/2-b[0]*k,y:(r.height-(b[3]-b[1])*k)/2-b[1]*k};if(cur.def.fitTop)cur.t.y=-b[1]*k+10;applyT()}
+function zoomAt(f,cx,cy){const t=cur.t;const nk=Math.max(.15,Math.min(3.5,t.k*f));const r=nk/t.k;t.x=cx-(cx-t.x)*r;t.y=cy-(cy-t.y)*r;t.k=nk;applyT()}
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let drag=null;
+svg.addEventListener('pointerdown',e=>{if(e.target.closest('.n'))return;drag={x:e.clientX,y:e.clientY,tx:cur.t.x,ty:cur.t.y};svg.classList.add('drag');svg.setPointerCapture(e.pointerId)});
+svg.addEventListener('pointermove',e=>{if(!drag)return;cur.t.x=drag.tx+e.clientX-drag.x;cur.t.y=drag.ty+e.clientY-drag.y;applyT()});
+svg.addEventListener('pointerup',()=>{drag=null;svg.classList.remove('drag')});
+document.querySelectorAll('.tools button').forEach(b=>b.addEventListener('click',()=>{
+  const r=svg.getBoundingClientRect(),a=b.dataset.a;
+  if(a==='in')zoomAt(1.25,r.width/2,r.height/2);else if(a==='out')zoomAt(.8,r.width/2,r.height/2);else if(a==='fit')fit();
+  else if(a==='expand'){cur.collapsed.clear();cur.render(world);fit()}
+  else if(a==='collapse'){(cur.def.togglable||[]).forEach(x=>cur.collapsed.add(x));cur.render(world);fit()}
+  else if(a==='deps'){cur.showDeps=!cur.showDeps;cur.render(world)}}));
+
+function showDetail(d){
+  const n=d.sel?d.byId(d.sel):null;const p=$('#detail');
+  if(!n){p.innerHTML='<h3>לחצו על רכיב</h3><p class="hint">לחיצה על רכיב פותחת כאן הסבר מפורט.</p>';return}
+  let h=`<h3>${n.title}</h3>`;if(n.tag&&TAGS[n.tag])h+=TAGS[n.tag];if(n.hyp)h+=TAGS.hyp;
+  h+=n.detail||'<p class="hint">אין פירוט נוסף.</p>';
+  const ins=d.edges.filter(e=>e.to===n.id&&d.byId(e.from)).map(e=>d.byId(e.from).title),outs=d.edges.filter(e=>e.from===n.id&&d.byId(e.to)).map(e=>d.byId(e.to).title);
+  if(ins.length)h+=`<h4>מקבל קלט מ:</h4><p>${[...new Set(ins)].join(' · ')}</p>`;
+  if(outs.length)h+=`<h4>מוביל אל:</h4><p>${[...new Set(outs)].join(' · ')}</p>`;
+  p.innerHTML=h}
+
+/* ======================= DIAGRAM 1 – structure ======================= */
+const L=[ // lanes
+ {id:'L1',y:20,cls:'c-in',title:'מקורות ודרישות',desc:'מה מחייב אותנו ועל מה נשענים'},
+ {id:'L2',y:200,cls:'c-spec',title:'אפיון, נתונים ודגימה',desc:'מה המערכת, איזה התפלגויות, איך דוגמים'},
+ {id:'L3',y:380,cls:'c-build',title:'תכנון ומימוש',desc:'קוד מונחה עצמים ומונחה אירועים'},
+ {id:'L4',y:560,cls:'c-eval',title:'אימות והערכת המצב הקיים',desc:'האם המודל נכון ומה הוא מראה'},
+ {id:'L5',y:740,cls:'c-alt',title:'שיפור והשוואה',desc:'חלופות, ניסוי וסטטיסטיקה'},
+ {id:'L6',y:920,cls:'c-out',title:'תוצרי הגשה',desc:'מה מגישים ומה מגנים עליו'}];
+const slot=i=>1170-i*215;
+const K=(id,lane,s,title,sub,detail,extra)=>Object.assign({id,x:slot(s),y:L[lane].y+22,w:190,minh:62,cls:L[lane].cls,title,sub,group:L[lane].id,detail},extra||{});
+const d1nodes=[
+ ...L.map((l,i)=>({id:l.id,x:1470,y:l.y+10,w:150,h:84,fixed:false,minh:84,cls:l.cls,title:l.title,sub:l.desc,toggle:l.id,shape:'rect',
+   detail:`<p><b>${l.title}</b> – ${l.desc}.</p><p class="hint">לחצו על ⊖ בפינת הרכיב כדי לכווץ את כל רכיבי השכבה, ועל ⊕ כדי להרחיב.</p>`})),
+ K('inst',0,0,'הוראות הפרויקט','מקור האמת המחייב',`<p><b>Project2027A.pdf</b> – המסמך המחייב. מגדיר מצב קיים, תחנות, התפלגויות, כללי עדיפות בין אירועים, עלויות וקנסות, שמונה חלופות שיפור ודרישות הגשה.</p><h4>למה זה חשוב</h4><p>כל סתירה בין מקורות נפתרת לטובת מסמך זה (ובהמשך – לטובת הבהרות סגל מהפורום).</p><h4>סטטוס</h4><p>נקרא במלואו. 3 הערות עמימות הועלו ל-ASSUMPTIONS.</p>`),
+ K('forum',0,1,'הבהרות פורום','מחייבות · טרם נאספו',`<p>ההוראות קובעות שתשובות בפורום מחייבות. יש לעקוב אחריהן לכל אורך הפרויקט ולתעד כל הבהרה ב-DECISIONS.md.</p><p class="hint">פעולה: מי מהקבוצה אחראי על מעקב פורום (מוצע: Student 1).</p>`,{ghost:true}),
+ K('course',0,2,'חומרי הקורס','שיטות: דגימה, התאמה, סטטיסטיקה',`<p>מהם נקבעת <b>שיטת העבודה המותרת</b>: Inverse Transform, Box-Muller, Composition, Acceptance-Rejection, מבחני טיב התאמה, חישוב מספר הרצות והשוואה סטטיסטית.</p><p class="hint">לא סיפקתם עדיין סדר לימוד מפורט – נדרש כדי לאשר אילו מבחנים מותרים.</p>`,{ghost:true}),
+ K('xl','0'.length?0:0,3,'קובץ האקסל','2 גיליונות תצפיות',`<p><b>samples_for_simulation.xlsx</b> – גיליון "Assessment Duration" (אבחון, 80 תצפיות) וגיליון "Complex Repair Durations" (תיקון מורכב, 80 תצפיות).</p><p>מקור הנתונים היחיד להתאמת שתי התפלגויות.</p>`),
+ K('ex',0,4,'פרויקט לדוגמה','רפרנס למבנה בלבד',`<p>בתיקיית הפרויקט הוא מופיע רק כקישור ל-Colab שדורש התחברות, לכן <b>טרם נקרא</b>.</p><p>נדרש: ייצוא של המחברת (PDF/‏.ipynb) או הדבקת תוכן. אין להעתיק לוגיקה ממנו ללא בדיקה.</p>`,{ghost:true}),
+ K('spec',1,0,'אפיון המערכת','ישויות, משאבים, חוקים',`<p>הגדרת גבולות, ישות (מכשיר), 7 תחנות, תורים וקיבולות, חוקים עסקיים (נטישה, חסימה, הפסקות, משלוחים), תנאי התחלה וסיום ועלויות. תוצר: SYSTEM_SPECIFICATION.md + תרשים זרימה (לשונית 3).</p>`),
+ K('data',1,2,'ניתוח נתונים והתאמת התפלגויות','אבחון + תיקון מורכב',`<p>סטטיסטיקה תיאורית, היסטוגרמה, אמידת פרמטרים ומבחני טיב התאמה לשני גיליונות בלבד. <b>שאר ההתפלגויות נתונות בהוראות</b> ואינן מותאמות.</p><p class="hint">ממצא ראשוני: בגיליון אחד הערך הראשון נשמר כטקסט – תקלת איכות נתונים.</p>`),
+ K('samp',1,3,'אלגוריתמי דגימה','מ-U(0,1) בלבד',`<p>לכל התפלגות במערכת (אקספוננציאלית, אחידה, נורמלית מותנית-חיובית, שתי צפיפויות למקטעים, שתי התפלגויות מותאמות, קטגוריאליות) – אלגוריתם לפי הקורס. אסור להשתמש בפונקציית ספרייה שמחליפה אותו.</p>`),
+ K('arch',2,0,'ארכיטקטורת קוד ומחלקות','OOP · Top-Down',`<p>מחלקות, אחריות, שדות, קשרים, Class Diagram. הפרדה בין מנוע הסימולציה ללוגיקה העסקית ובין תצורת חלופות לקוד. פשוט ומותאם לרמת הקורס.</p>`),
+ K('eng',2,1,'מנוע הסימולציה','שעון · FEL · מצב',`<p>שעון סימולציה, Future Event List, משתני מצב, קידום זמן, סדרי עדיפות לאירועים בו-זמניים (סיומי שירות והפסקות ← הגעות/חזרות ← העברות ← פקיעת סבלנות ויציאת רכב).</p>`),
+ K('log',2,2,'לוגיקה עסקית ואירועים','תחנות, חסימה, נטישה',`<p>גרף אירועים, תנאים מקדימים, שינויי מצב ואירועים עתידיים. דגש: חסימת טכנאים, הפסקות, נטישות, תיקונים חוזרים, ביקורי איסוף חוזרים, קיבולת משלוחים, סגירה. כולל 3 תרשימי טיפול באירוע (חובה בהגשה).</p>`),
+ K('cost',2,3,'הכנסות, עלויות וקנסות','מודול כספי',`<p>הכנסות לפי סוג לקוח, ₪4,500 קבועה, ₪2/דקת תיקון, חלפים ₪15/₪45, אריזה ₪4, קנסות 20/60/50/20 ללא חיוב כפול.</p>`),
+ K('vv',3,1,'אימות ותיקוף (V&V)','בדיקות יחידה ואינטגרציה',`<p>טבלת תרחישים: קלט, תנאי התחלה, תוצאה צפויה, בפועל, סטטוס. מעקב ידני אחר רצף אירועים, מצבי קצה, בדיקת שימור ישויות וחיוב כפול.</p>`),
+ K('cur',3,2,'ניתוח המצב הקיים','צווארי בקבוק – מהנתונים',`<p>זמני המתנה, ניצולת, חסימה, עמידה בהתחייבויות, רווחיות. כאן – ורק כאן – מזהים צווארי בקבוק, על סמך תוצאות הרצה.</p>`),
+ K('kpi',3,3,'מדדי ביצוע (KPI)','2–3 מדדים מרכזיים',`<p>בחירה מנומקת אחרי תוצאות המצב הקיים. דוגמה: רווח יומי נטו (הכנסות − הוצאות − קנסות − עלות חבילה), אחוז עמידה בהתחייבות, זמן שהייה. <b>ההחלטה שלכם, לא נקבעה.</b></p>`),
+ K('alt',4,2,'חלופות שיפור','≥2 חבילות · ≤900₪/יום',`<p>8 שיפורים אפשריים (א–ח). כל חבילה: ≥2 שיפורים, עלות ≤900 ₪, לפחות חבילה אחת עם "מצב מהיר". יש לתעד חבילות ומדדים <b>לפני</b> הרצות ההשוואה.</p>`),
+ K('exp',4,3,'תכנון ניסוי','מספר הרצות · CI',`<p>חישוב מספר ההרצות הדרוש, שיטת השוואה לפי הקורס (נעילה עד אחרי שבוע 10), זרעים משותפים לשחזור.</p>`),
+ K('stat',4,4,'ניתוח סטטיסטי','רווחי סמך · מובהקות',`<p>רווחי סמך, השוואה בין המצב הקיים לכל חבילה, מסקנות והמלצות.</p>`),
+ K('nb',5,4,'מחברת Colab אחת','קוד + דוח סימולציה',`<p>קוד באנגלית בלבד (שמות והערות), דוח בעברית: מבוא, תרשים זרימה, התאמת התפלגויות, אלגוריתמי דגימה, תרשימי אירועים והנחות, נימוק חבילות, חישוב הרצות, השוואה, המלצות וסיכום.</p>`),
+ K('ppt',5,3,'מצגת מסכמת','7 דקות + 3 שאלות',`<p>הנחיות מפורטות יפורסמו בהמשך. כל ארבעת החברים מציגים.</p>`),
+ K('def',5,2,'הגנה','שליטה בכל הקוד והמודל',`<p>כל חבר צריך להסביר כל חלק. נכון לציון גם: מימוש בהתאמה לתרשימים שהוגשו.</p>`),
+];
+const E1=(f,t,l,type,extra)=>Object.assign({from:f,to:t,label:l,type},extra||{});
+const d1=new Diagram({nodes:d1nodes,togglable:['L1','L2','L3','L4','L5','L6'],
+ edges:[E1('inst','spec','מגדירה'),E1('forum','spec','מבהירה','dash',{s:'bt'}),E1('xl','data','תצפיות'),E1('inst','samp','התפלגויות נתונות','dash',{fo:50,ti:-50}),
+  E1('course','data','שיטות','dash'),E1('course','samp','שיטות','dash',{fo:-40,ti:40}),E1('ex','arch','מבנה בלבד','dash',{s:'bt',m:176}),
+  E1('spec','arch','מחלקות'),E1('spec','log','חוקים','dash',{s:'bt',fo:40,ti:-60,m:330}),E1('data','samp','התפלגות נבחרת',null,{s:'lr'}),E1('samp','eng','מחוללי מספרים',null,{s:'bt'}),
+  E1('arch','eng','',null,{s:'lr'}),E1('eng','log','',null,{s:'lr'}),E1('log','cost','',null,{s:'lr'}),
+  E1('log','vv','מומש נכון?',null,{s:'bt',m:540}),E1('cost','kpi','',null,{s:'bt'}),E1('kpi','cur','',null,{s:'lr'}),
+  E1('cur','alt','מוקדי שיפור'),E1('kpi','exp','',null,{s:'bt',fo:40,ti:40,m:730}),E1('alt','exp','',null,{s:'lr'}),E1('exp','stat','',null,{s:'lr'}),
+  E1('stat','nb'),E1('nb','ppt',null,null,{s:'lr'}),E1('ppt','def',null,null,{s:'lr'}),E1('vv','nb','תיעוד V&V','dash',{s:'bt',via:[[slot(1)+60,640],[1400,640],[1400,1010],[slot(4)+150,1010]],ti:60,fo:60})]
+ ,extent:()=>[100,0,1650,1060],legendHTML:`<div class="legend"><span><i style="border-color:#2563eb"></i>מקורות</span><span><i style="border-color:#7c3aed"></i>אפיון/נתונים</span><span><i style="border-color:#0d9488"></i>תכנון ומימוש</span><span><i style="border-color:#d97706"></i>אימות והערכה</span><span><i style="border-color:#16a34a"></i>שיפור והשוואה</span><span><i style="border-color:#e11d48"></i>תוצרים</span></div><p class="hint">חץ רציף = תלות/זרימת תוצר · חץ מקווקו = השפעה או אילוץ · מסגרת מקווקווה = מקור שטרם נקרא/נאסף</p>`});
+
+/* ======================= DIAGRAM 2 – workflow ======================= */
+const X1=1560,PX=34,D0=new Date(2026,10,29); // day 0 = Sun 29.11.2026 (week 7 assumed)
+const dx=d=>X1-d*PX;const fmt=d=>{const t=new Date(D0.getTime()+d*864e5);return t.getDate()+'.'+(t.getMonth()+1)};
+const OWN={S1:'o1',S2:'o2',S3:'o3',S4:'o4',ALL:'o5'};
+const PH=[{id:'P0',t:'0 · הבנה ואישור',c:'#64748b'},{id:'P1',t:'1 · אפיון, נתונים, דגימה, תכנון',c:'#7c3aed'},{id:'P2',t:'2 · מימוש המצב הקיים + V&V',c:'#0d9488'},{id:'P3',t:'3 · ניתוח מצב קיים וחלופות',c:'#d97706'},{id:'P4',t:'4 · ניסוי והשוואה סטטיסטית',c:'#16a34a'},{id:'P5',t:'5 · הגשה והגנה',c:'#e11d48'}];
+// T(id,phase,row,title,owner,reviewer,start,end,type,eff,deliv,crit,notes)
+const TYPE={ind:'עצמאית',par:'מקבילית',joint:'משותפת'};
+const T=(id,ph,row,title,own,rev,s,e,type,eff,deliv,crit,note)=>({id,ph,row,title,own,rev,s,e,type,eff,deliv,crit,note,shape:'bar',cls:OWN[own],group:ph,w:Math.max(dx(s)-dx(e),90)-4,x:dx(e)+2});
+const tasks=[
+ T('T0','P0',0,'T0 · הבנת הפרויקט ואישור תוכנית','ALL',null,3,6,'joint',{S1:3,S2:3,S3:3,S4:3},'סקירת מנהלים, 3 תרשימים, רשימת שאלות פתוחות','כל ארבעת החברים קראו את הוראות הפרויקט ואישרו את התוכנית'),
+ T('T1','P1',0,'T1 · אפיון מערכת + תרשים זרימה','S1','S2',7,10,'ind',{S1:10},'SYSTEM_SPECIFICATION.md, REQUIREMENTS.md','כל כלל בהוראות ממופה; סתירות הועלו; נבדק ע"י S2'),
+ T('T2','P1',1,'T2 · ניתוח נתונים והתאמת התפלגויות','S2','S3',7,12,'par',{S2:12},'DATA_ANALYSIS.md: היסטוגרמות, פרמטרים, טיב התאמה','בחירה מנומקת כמותית לשני הגיליונות'),
+ T('T3','P1',2,'T3 · אלגוריתמי דגימה','S3','S4',8,13,'par',{S3:14},'SAMPLING_METHODS.md + פונקציות דגימה מאומתות','כל התפלגות נדגמת מ-U(0,1); בדיקה מול ממוצע/שונות/היסטוגרמה'),
+ T('T4','P1',3,'T4 · תכנון מחלקות (Class Diagram)','S4','S1',8,13,'par',{S4:12},'CLASS_DESIGN.md','הפרדה מנוע/לוגיקה; כל אחריות במחלקה אחת'),
+ T('T5','P1',4,'T5 · אפיון אירועים + תרשים אירועים + 3 תרשימי טיפול','S1','S4',10,14,'joint',{S1:8,S4:8},'EVENT_SPECIFICATION.md','תנאים מקדימים, שינויי מצב ואירועים עתידיים לכל אירוע'),
+ T('T6','P2',0,'T6 · מנוע סימולציה (שעון, FEL)','S4','S3',14,18,'ind',{S4:14},'מחלקות ליבה + בדיקות יחידה','FEL נכון, סדר עדיפויות בו-זמני נבדק'),
+ T('T7','P2',1,'T7 · הגעות, קליטה, אבחון, תיקונים','S1','S2',14,20,'par',{S1:18},'תחנות 1–4 + נטישה + הפסקות','עוקב אחרי תרשימי האירועים'),
+ T('T8','P2',2,'T8 · חסימה, בדיקת איכות, אריזה, איסוף, משלוחים','S2','S1',14,21,'par',{S2:22},'תחנות 5–7 + משלוחים + סגירה','חסימה והחזרות איסוף עובדות כמפורט'),
+ T('T9','P2',3,'T9 · מודול כספי ואיסוף KPI','S3','S4',14,20,'par',{S3:14},'הכנסות/עלויות/קנסות + collector','אין חיוב כפול; סכומים מתיישבים'),
+ T('T10','P2',4,'T10 · אימות ותיקוף (V&V)','S3','S2',20,23,'joint',{S3:8,S2:6},'TEST_PLAN.md + טבלת תרחישים','כל המבחנים עוברים; שימור ישויות'),
+ T('T13','P2',5,'T13 · מנגנון חלופות פרמטרי','S4','S1',18,24,'par',{S4:12},'תצורה לשמונה השיפורים','מעבר בין חלופות בפרמטר, ללא שינוי קוד'),
+ T('T11','P3',0,'T11 · הרצות מצב קיים וצווארי בקבוק','S3','S1',23,26,'joint',{S3:8,S1:3,S2:3,S4:3},'סיכום מדדים, בחירת 2–3 KPI','צווארי בקבוק נתמכים בנתונים'),
+ T('T12','P3',1,'T12 · בחירת חבילות שיפור ותיעוד','S2','S4',26,28,'joint',{S2:8,S4:3,S1:2,S3:2},'ALTERNATIVES.md + KPI_DEFINITIONS.md','≥2 חבילות, ≤900₪, חבילה אחת עם מצב מהיר'),
+ T('T14','P4',0,'T14 · תכנון הניסוי (מספר הרצות)','S3','S2',24,28,'par',{S3:10},'EXPERIMENT_DESIGN.md','חישוב n, זרעים משותפים'),
+ T('T15','P4',1,'T15 · הרצות השוואה','S3','S1',28,31,'joint',{S3:6,S1:6},'טבלאות תוצאות גולמיות','נשמרו זרעים וגרסת קוד'),
+ T('T16','P4',2,'T16 · רווחי סמך, מובהקות, המלצות','S2','S3',30,33,'ind',{S2:10},'סעיף השוואה והמלצות בדוח','מסקנות נובעות מהנתונים'),
+ T('T17','P5',0,'T17 · כתיבת הדוח בתוך ה-Colab (מתמשך)','S1','ALL',14,38,'par',{S1:20,S2:6,S3:6,S4:6},'מחברת אחת מסודרת','כל סעיף בדרישות ההגשה מכוסה'),
+ T('T18','P5',1,'T18 · מצגת (7 דקות) וחלוקת הצגה','S4','S2',31,37,'ind',{S4:12},'מצגת + חלוקת דוברים','כל חבר מציג'),
+ T('T19','P5',2,'T19 · חזרות הגנה ושאלות הדדיות','ALL',null,33,37,'joint',{S1:6,S2:6,S3:6,S4:6},'מאגר שאלות + בחינה צולבת','כל חבר מסביר חלק שלא כתב'),
+ T('T20','P5',3,'T20 · בדיקה סופית והגשה','ALL',null,38,42,'joint',{S1:4,S2:4,S3:4,S4:4},'הגשה ב-10.01.2027','מחברת רצה מאפס; בדיקה מול דרישות'),
+];
+const GATES=[['G0','אישור תוכנית',6,'P0'],['G1','אישור אפיון+תכנון',14,'P1'],['G2','מצב קיים מאומת',24,'P2'],['G3','חבילות ומדדים מתועדים',28,'P3'],['G4','תוצאות סופיות',33,'P4'],['G5','הגשה 10.01',42,'P5']];
+const depsList=[['T0','T1'],['T0','T2'],['T0','T3'],['T0','T4'],['T1','T5'],['T2','T3'],['T4','T5'],['T3','T7'],['T5','T7'],['T5','T8'],['T6','T7'],['T6','T8'],['T6','T9'],['T7','T10'],['T8','T10'],['T9','T10'],['T6','T13'],['T10','T11'],['T11','T12'],['T9','T14'],['T12','T15'],['T13','T15'],['T14','T15'],['T15','T16'],['T16','T18'],['T18','T19'],['T19','T20'],['T17','T20']];
+const gateNodes=GATES.map(g=>({id:g[0],ph:g[3],row:-1,title:g[0]+' · '+g[1],shape:'gate',cls:'c-dec',group:g[3],x:dx(g[2])-14,w:28,h:28,fixed:true,gateD:g[2],
+  detail:`<p><b>נקודת בקרה ואישור – <bdi dir="ltr">${fmt(g[2])}</bdi></b></p><p>אין מתחילים את השלב הבא לפני אישור מפורש של הקבוצה. בכל שער: מה הושלם, מה פתוח, החלטות, הנחות לאישור, סיכונים והשלב הבא.</p>`}));
+const d2nodes=[...tasks,...gateNodes];
+tasks.forEach(t=>{t.detail=`<p>${TAGS.given&&''}<span class="chip">אחראי ראשי: ${t.own==='ALL'?'כולם':t.own}</span><span class="chip">בקרה: ${t.rev==='ALL'?'כולם':(t.rev||'—')}</span><span class="chip">${TYPE[t.type]}</span></p>
+<p><b>תאריכים (הערכה):</b> <bdi dir="ltr">${fmt(t.s)} – ${fmt(t.e-1)}</bdi></p><h4>תוצר נדרש</h4><p>${t.deliv}</p><h4>קריטריון להשלמה</h4><p>${t.crit}</p><h4>הערכת מאמץ (שעות-אדם, ראשונית)</h4><p>${Object.entries(t.eff).map(([k,v])=>k+': '+v).join(' · ')}</p>
+<h4>סוג עבודה</h4><p>${t.type==='ind'?'עצמאית – אדם אחד מבצע ואחר בודק.':t.type==='par'?'מקבילית – ניתן לעבוד במקביל לאחרות בלי תלות הדדית.':'משותפת – דורשת ישיבת עבודה משותפת.'}</p>`});
+const d2=new Diagram({nodes:d2nodes,togglable:PH.map(p=>p.id),fitTop:true,fitW:true,
+ edges:depsList.map(([a,b])=>({from:a,to:b,type:'dep',dep:true,s:'lr',fo:0})),
+ layout(d){
+  let y=70;d._ph={};
+  PH.forEach(p=>{const ts=tasks.filter(t=>t.ph===p.id),gs=gateNodes.filter(g=>g.ph===p.id);const rows=Math.max(...ts.map(t=>t.row))+1;const hdr=34;
+    const open=!d.collapsed.has(p.id);const h=hdr+(open?rows*66+(gs.length?36:0):6);d._ph[p.id]={y,h,hdr,open,rows};
+    ts.forEach(t=>{t.y=y+hdr+t.row*66+4;t.h=58;if(!open)t.y=y;});
+    gs.forEach(g=>{g.y=y+hdr+rows*66+4;});
+    y+=h+10});
+  d._H=y},
+ extent:d=>[100,0,1700,d._H+10],
+ decor(d,g){
+  const H=d._H;
+  // week columns (RTL: week 7 at right)
+  for(let w=0;w<7;w++){const xr=dx(w*7),xl=dx(w*7+7);
+    E('rect',{x:xl,y:0,width:xr-xl,height:H,fill:w%2?'color-mix(in srgb,var(--line) 8%,transparent)':'transparent'},g);
+    const t=E('text',{x:(xl+xr)/2,y:20,'text-anchor':'middle',class:'lab',style:'font-weight:700;fill:var(--fg);font-size:12.5px'},g);t.textContent='שבוע '+(7+w);
+    const t2=E('text',{x:(xl+xr)/2,y:36,'text-anchor':'middle',style:'font-size:11px;fill:var(--mut)'},g);t2.setAttribute('style','font-size:11px;fill:var(--mut);direction:ltr;unicode-bidi:isolate');t2.textContent=fmt(w*7)+' – '+fmt(w*7+6)}
+  // constraint markers
+  const mk=(day,txt,col,y0,dash)=>{E('line',{x1:dx(day),x2:dx(day),y1:46,y2:H,stroke:col,'stroke-width':2,'stroke-dasharray':dash||'6 4'},g);const t=E('text',{x:dx(day)-4,y:58,'text-anchor':'start',style:'font-size:11px;font-weight:700;fill:'+col},g);t.textContent=txt};
+  mk(3,'היום 02.12','#2563eb');
+  mk(21,'מכאן מותרת השוואה סטטיסטית (אחרי שבוע 10)','#16a34a');
+  E('rect',{x:dx(40),y:46,width:dx(35)-dx(40),height:H-46,fill:'#e11d4822'},g);
+  const tp=E('text',{x:(dx(40)+dx(35))/2,y:H-8,'text-anchor':'middle',style:'font-size:12px;font-weight:700;fill:#e11d48'},g);tp.textContent='שבוע ההצגות 03–07.01 – תוצאות חייבות להיות מוכנות';
+  mk(42,'הגשה 10.01.2027','#e11d48','',"");
+  // phase headers
+  PH.forEach(p=>{const o=d._ph[p.id];
+    E('rect',{x:dx(42)-60,y:o.y,width:X1-dx(42)+60+110,height:o.h,rx:8,fill:'transparent',stroke:p.c,'stroke-width':1.2,'stroke-opacity':.5},g);
+    const t=E('text',{x:X1+104,y:o.y+21,'text-anchor':'end',style:'font-weight:700;font-size:12.5px;fill:'+p.c},g);t.textContent=p.t;
+    const tg=E('g',{class:'tgl'},g);E('circle',{cx:X1+120,cy:o.y+17,r:9,fill:'var(--card)',stroke:p.c,'stroke-width':1.5},tg);
+    const tt=E('text',{x:X1+120,y:o.y+21.5,'text-anchor':'middle',style:'font-size:13px;font-weight:700;fill:'+p.c},tg);tt.textContent=o.open?'⊖':'⊕';
+    tg.addEventListener('click',()=>d.toggle(p.id));tg.addEventListener('pointerdown',e=>e.stopPropagation());
+    if(!o.open){const ts=tasks.filter(t=>t.ph===p.id);const s=Math.min(...ts.map(t=>t.s)),e=Math.max(...ts.map(t=>t.e));
+      E('rect',{x:dx(e),y:o.y+8,width:dx(s)-dx(e),height:18,rx:5,fill:p.c,'fill-opacity':.35},g)}});
+ }});
+const _r2=d2.render.bind(d2);
+d2.render=function(w){_r2(w);
+  // tweak: hide hidden-phase edges handled by vis(); gate positions in time
+  this.nodes.forEach(n=>{if(n.shape==='gate'&&n._g){const lab=E('text',{x:n.w/2,y:n.h+12,'text-anchor':'middle',style:'font-size:10.5px;fill:var(--mut)'},n._g);lab.setAttribute('style','font-size:10.5px;fill:var(--mut);direction:ltr;unicode-bidi:isolate');lab.textContent=n.id+' · '+fmt(n.gateD)}});};
+// wl table
+function workload(){const tot={S1:0,S2:0,S3:0,S4:0};tasks.forEach(t=>Object.entries(t.eff).forEach(([k,v])=>tot[k]+=v));const mx=Math.max(...Object.values(tot));
+  return `<h3>עומס עבודה משוער (שעות-אדם)</h3><table class="wl">${Object.entries(tot).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td><td style="width:55%"><span class="bar" style="width:${v/mx*100}%;background:var(--c)" class="${OWN[k]}"></span></td></tr>`).join('')}</table><p class="hint">הערכה ראשונית לאיזון בלבד – אינה מבוססת על נתונים. מתעדכנת עם ביצוע בפועל. המאמץ הכולל ≈ ${Object.values(tot).reduce((a,b)=>a+b)} שעות-אדם.</p><p class="hint">הנחת עבודה: מספור השבועות לפי כך ש-10.01.2027 הוא תחילת שבוע 13, ולכן היום (02.12) בשבוע 7. יש לאשר מול לוח הקורס.</p>`}
+
+/* ======================= DIAGRAM 3 – process flow ======================= */
+const N=(id,x,y,w,title,sub,cls,detail,ex)=>Object.assign({id,x,y,w,minh:48,title,sub,cls,detail,shape:'rect'},ex||{});
+const DV=(id,x,y,w,h,title,detail,ex)=>Object.assign({id,x,y,w,h,fixed:false,hfix:true,title,cls:'c-dec',shape:'dec',detail,_t:null},ex||{});
+const d3nodes=[
+ N('priv',1000,20,360,'לקוחות פרטיים','הגעה: זמני ביניים מעריכיים · עד דקה 420','c-arr',`<h4>הגעות</h4><ul><li>0–120: תוחלת 4 דק'</li><li>120–300: תוחלת 3 דק'</li><li>300–420: תוחלת 5 דק'</li></ul><p>אם הזמן שנדגם חל בגבול המקטע או אחריו – מבטלים ודוגמים מחדש מהגבול לפי תוחלת המקטע הבא. בדקה 420 מפסיקים.</p><h4>אלגוריתם</h4><p>Inverse Transform למעריכי: −μ·ln(U).</p>`,{tag:'given'}),
+ N('crate',420,20,360,'ארגזים מחנויות להשכרה','דקות 30,90,…,390 · 3/4/5/6 מכשירים (0.15/0.35/0.35/0.15)','c-arr',`<p>7 ארגזים קבועים. כל מכשיר בארגז מטופל בנפרד, כולם נכנסים לקליטה באותו זמן לפי מספרם הסידורי. אינם נוטשים.</p><h4>דגימה</h4><p>גודל ארגז – קטגוריאלית (Inverse Transform בדיד).</p>`,{tag:'given'}),
+ N('cls',700,150,400,'סיווג והקצאת מזהה','סוג מכשיר: רמקול .50 · מקרן .25 · מצלמה .25 | פרטי: דחוף בהסתברות p=0.20+0.005·r','c-st',`<h4>מה נקבע בהגעה</h4><ul><li>מספר סידורי לכל מכשיר</li><li>סוג מכשיר (קובע גם נפח משלוח: רמקול 1, מקרן 2, מצלמה 1)</li><li>לקוח פרטי: שירות רגיל/דחוף; סבלנות 20/14 דק'</li><li>התחייבות: רגיל 180, דחוף 100, חנות 240 דק'</li></ul><p class="hint">p תלוי במספר קבוצה – <b>חסר מספר הקבוצה שלכם</b> (שאלה פתוחה).</p><p>בשוויון: לקוח פרטי נרשם לפני ארגז.</p>`,{tag:'given'}),
+ N('intake',700,290,400,'קליטה','2 פקידים · תור משותף FIFO · U(1,3) דק\'','c-st',`<ul><li><b>משאבים:</b> 2 פקידים; בעלי המספר הנמוך נבחר ראשון</li><li><b>תור:</b> משותף, ללא הגבלת מקום, FIFO</li><li><b>זמן שירות:</b> אחיד רציף 1–3 (Inverse Transform: 1+2U)</li><li><b>מעבר:</b> לאבחון בסיום</li><li><b>נטישה:</b> לקוח פרטי עוזב אם הקליטה לא התחילה תוך 20 (רגיל) / 14 (דחוף) דק' מההגעה. מכשירי חנות לא נוטשים.</li></ul>`,{hyp:true,tag:'given'}),
+ N('aband',130,300,260,'נטישה בקליטה','המכשיר יוצא עם הלקוח · קנס ₪20 · ללא הכנסה','c-bad',`<p>מצב סיום. אינו חוזר באותו יום. אם הסבלנות פוקעת בדיוק בדקה 480 – מחויב בקנס נטישה.</p>`,{end:true,shape:'end'}),
+ N('diag',700,430,400,'אבחון','2 מאבחנים · תור משותף · התפלגות מהאקסל','c-st',`<ul><li><b>משאבים:</b> 2 מאבחנים, תור משותף FIFO</li><li><b>זמן:</b> לפי גיליון Assessment Duration (80 תצפיות, מוטה ימינה, CV≈1) – התאמה טרם בוצעה</li><li><b>בסיום:</b> הגרלת מסלול לפי סוג המכשיר</li></ul>`,{tag:'fit'}),
+ DV('route',770,560,260,100,'מסלול תיקון','<p>מורכב בהסתברות: רמקול 0.25 · מקרן 0.50 · מצלמה 0.40; אחרת – קצר. כל המכשירים ניתנים לתיקון; כישלון סופי רק בבדיקת איכות.</p>'),
+ N('short',1130,700,330,'תיקון קצר','2 טכנאים · תור משותף · צפיפות נתונה (4–16)','c-st',`<ul><li><b>משאבים:</b> 2 טכנאים, תור נפרד מהמורכב, ללא מעבר טכנאים בין מסלולים</li><li><b>זמן:</b> צפיפות חלקית: (x−4)²/192 ב-[4,8), 1/12 ב-[8,12), 5(16−x)/72 ב-[12,16]. אימתנו שהאינטגרל = 1.</li><li><b>דגימה:</b> Inverse Transform למקטעים / Composition</li><li><b>חלפים:</b> ₪15 פעם אחת בתחילת התיקון הראשון; ₪2 לדקה</li><li>אין הפסקת שירות באמצע תיקון</li></ul>`,{tag:'given',hyp:true}),
+ N('comp',330,700,330,'תיקון מורכב','2 טכנאים · תור נפרד · התפלגות מהאקסל','c-st',`<ul><li><b>משאבים:</b> 2 טכנאים, תור משותף נפרד</li><li><b>זמן:</b> גיליון Complex Repair Durations (80 תצפיות, ממוצע≈21.6, סטייה≈4.9, כמעט סימטרי) – התאמה טרם בוצעה</li><li><b>חלפים:</b> ₪45 פעם אחת</li></ul>`,{tag:'fit',hyp:true}),
+ N('brk',770,720,260,'הפסקת טכנאי','10 דק\' אחרי כל 6 תיקונים (כולל חוזרים)','c-q',`<p>המונה מתאפס בסיום ההפסקה. אם הטכנאי חסום – ההפסקה מתחילה רק אחרי שהמכשיר יצא משולחנו. מדקה 480 לא מתחילה הפסקה חדשה. חל גם על טכנאי שנוסף בחלופות א/ב.</p>`,{ghost:true}),
+ N('qbuf',700,900,400,'תור לפני בדיקת איכות','מקום ל-6 ממתינים (המכשיר בבדיקה לא נספר)','c-q',`<p>תור FIFO מוגבל. כשהוא מלא והבודק תפוס – מכשיר שסיים תיקון נשאר על שולחן הטכנאי (חסימה).</p><p>תיקון חוזר נכנס <b>לסוף</b> התור.</p>`,{hyp:true,tag:'given'}),
+ N('block',1150,900,320,'חסימת טכנאי','המכשיר נשאר על השולחן · זמן חסימה ≠ זמן תיקון','c-bad',`<ul><li>הטכנאי אינו מתחיל תיקון נוסף</li><li>כשמתפנה מקום – מעבירים לפי סדר סיום התיקון; בשוויון – מספר סידורי נמוך</li><li>זמן חסימה לא מחויב ₪2/דקה ואינו נחשב תיקון</li><li>הפסקה מתעכבת עד שחרור</li></ul><p class="hint">נקודת מורכבות מרכזית במימוש.</p>`,{ghost:true,group:'qc',hyp:false}),
+ N('qc',700,1030,400,'בדיקת איכות','בודק אחד · צפיפות נתונה (2–10)','c-st',`<ul><li><b>משאבים:</b> בודק אחד</li><li><b>זמן:</b> (3(t−2)²/16 ב-[2,4), 1/8 ב-[4,6), (10−t)/32 ב-[6,10]) – אימתנו שהאינטגרל = 1. דגימה חדשה בכל בדיקה.</li></ul>`,{tag:'given',hyp:true}),
+ DV('qdec',730,1170,340,110,'תוצאת הבדיקה','<h4>הסתברויות כישלון</h4><ul><li>בדיקה ראשונה: קצר 0.12 · מורכב 0.20</li><li>בדיקה שנייה (אחרי תיקון חוזר): 0.05 בכל המסלולים</li></ul><p>נכשל פעם אחת – חוזר לאותו מסלול פעם אחת בלבד.</p>'),
+ N('rerep',280,1190,360,'תיקון חוזר','60% מדגימה חדשה של משך התיקון באותו מסלול · סוף התור','c-st',`<p>נספר כתיקון לצורך הפסקה (מונה 6). חלפים לא מחויבים שוב. ₪2/דקה עד הסגירה. אחרי התיקון – בדיקה שנייה (דגימה חדשה).</p>`,{tag:'given'}),
+ N('recy',280,1340,360,'כישלון סופי – מיחזור','מיידי · ללא משאב · קנס ₪60 · ללא הכנסה','c-bad',`<p>מצב סיום. אין גם קנס אי-מסירה (אין חיוב כפול).</p>`,{end:true,shape:'end'}),
+ N('pack',700,1340,400,'אריזה','עובד אחד · N(2.5, 0.5) מותנית חיובית · ₪4','c-st',`<ul><li><b>דגימה:</b> Box-Muller; ערך ≤0 – דוגמים מחדש (לא מחליפים ב-0)</li><li>₪4 בתחילת האריזה</li><li>אחרי אריזה: מכשיר פרטי ממתין לאיסוף; מכשיר חנות ממתין למשלוח בחדר ללא הגבלה</li></ul>`,{tag:'given'}),
+ DV('src',770,1480,260,100,'מקור המכשיר','<p>פרטי → מסלול איסוף; חנות → משלוח.</p>'),
+ N('notify',1130,1620,360,'הודעה ללקוח פרטי','הגעה לאיסוף אחרי U(10,25) דק\'','c-arr',`<p>זמן ההגעה לאיסוף: אחיד רציף 10–25 מסיום האריזה. אחרי הגעה – מצטרף לתור האיסוף.</p>`,{tag:'given'}),
+ N('pick',1130,1760,360,'תור איסוף ומסירה','פקיד אחד · U(1,2.5) · סבלנות 15 דק\'','c-st',`<ul><li>פקיד אחד, תור משותף</li><li>אם השירות לא התחיל תוך 15 דק' מההגעה – הלקוח עוזב וחוזר אחרי 30 דק' עם סבלנות חדשה. המכשיר נשאר במעבדה.</li><li>אין קנס על עזיבה. לקוח שהתחיל שירות לא עוזב.</li><li>אין הגבלה על מספר החזרות (להבהיר בשאלות פתוחות)</li></ul>`,{hyp:true,tag:'given'}),
+ N('store',330,1620,330,'המתנה למשלוח','בחדר · ללא הגבלת מקום','c-q',`<p>מכשירי חנות ממתינים בחדר עד יציאת רכב.</p>`),
+ N('veh',330,1760,330,'משלוחים לחנויות','יציאות 60,120,…,480 · 8 יחידות מקום','c-st',`<ul><li>העמסה לפי סדר סיום האריזה; מקרן=2 יחידות, רמקול/מצלמה=1</li><li>אם הבא לא נכנס – מדלגים עליו ומחפשים אחר שנכנס; הדלוג שומר מקומו ליציאה הבאה</li><li>רכב יוצא גם לא מלא; העמסה ונסיעה בזמן 0; לא משתמש בפקיד המסירה</li><li>הסגרת: המסירה לחנות מושלמת ברגע היציאה</li><li>חלופה ה: יציאה כל 30 דק'</li></ul>`,{hyp:true,tag:'given'}),
+ DV('late',720,1900,360,110,'נמסר עד ההתחייבות?','<p>רגיל 180 · דחוף 100 · חנות 240 דק\' מההגעה.</p>'),
+ N('ok',1130,2060,330,'נמסר בזמן','הכנסה: 160 / 230 / 140 ₪','c-ok',`<p>הכנסה רק על מסירה שהושלמה עד דקה 480.</p>`,{end:true,shape:'end'}),
+ N('lt',720,2060,330,'נמסר באיחור','הכנסה + קנס ₪20','c-ok',`<p>הכנסה מתקבלת. מבין קנסות הסיום – רק קנס האיחור.</p>`,{end:true,shape:'end'}),
+ N('close',330,2060,330,'סגירת המעבדה – דקה 480','לא מתחילים שירות/הפסקה חדשים','c-bad',`<p>מטפלים באירועים עד 480 ועד בכלל (כולל יציאת המשלוח האחרון). כל מכשיר שטרם נמסר, למעט נטישה/כישלון סופי, הוא עבודה שלא הושלמה.</p><ul><li>קליטה התחילה ולא הושלם הטיפול: קנס ₪50</li><li>עדיין ממתין לקליטה והסבלנות לא פקעה: עבודה שלא הושלמה ללא קנס</li><li>פקעה בדיוק ב-480: קנס נטישה ₪20</li></ul>`,{end:true,shape:'end'}),
+];
+const EE=(f,t,l,type,ex)=>Object.assign({from:f,to:t,label:l,type},ex||{});
+const d3=new Diagram({nodes:d3nodes,togglable:['qc'],collapsed:['qc'],
+ edges:[EE('priv','cls'),EE('crate','cls'),EE('cls','intake'),EE('intake','aband','אין התחלת קליטה\nבסבלנות (פרטי)','dash',{s:'lr'}),EE('intake','diag'),EE('diag','route'),
+  EE('route','short','קצר','',{s:'rt'}),EE('route','comp','מורכב','',{s:'lt'}),EE('short','qbuf',null,'',{s:'bt'}),EE('comp','qbuf',null,'',{s:'bt'}),
+  EE('brk','short','','dash',{s:'rl'}),EE('brk','comp','','dash',{s:'lr'}),
+  EE('short','block','תור מלא','dash',{s:'bt',via:[[1295,960],[1295,960]]}),EE('block','qbuf','כשמתפנה מקום','dash',{s:'lr'}),
+  EE('qbuf','qc'),EE('qc','qdec'),EE('qdec','pack','עבר','',{s:'bt'}),EE('qdec','rerep','נכשל ראשון','loop',{s:'lr'}),
+  EE('rerep','qbuf','סוף התור','loop',{s:'tl',via:[[80,1220],[80,935]]}),EE('rerep','recy','נכשל שני (0.05)','',{s:'bt',ti:0}),
+  EE('pack','src'),EE('src','notify','פרטי','',{s:'rt',via:[[1030,1530],[1310,1530]]}),EE('src','store','חנות','',{s:'lt',via:[[770,1530],[495,1530]]}),
+  EE('notify','pick'),EE('pick','notify','עזיבה → חזרה אחרי 30','loop',{s:'rr',via:[[1520,1790],[1520,1650]],fo:0,ti:0}),
+  EE('pick','late',null,'',{s:'bt',via:[[1310,1870],[900,1870]]}),EE('store','veh'),EE('veh','late',null,'',{s:'bt',via:[[495,1870],[900,1870]]}),
+  EE('late','ok','כן','',{s:'br',via:[[900,2040],[1295,2040]]}),EE('late','lt','לא','',{s:'bt'}),EE('late','close',null,'dash',{s:'bl',via:[[900,2040],[495,2040]]})],
+ extent:()=>[60,0,1560,2140],fitTop:true,fitW:true});
+// rewrite: edge routing helper "rr" etc.
+const _route=Diagram.prototype.route;
+Diagram.prototype.route=function(e,a,b){if(e.s==='rr'||e.s==='tl'||e.s==='rt'||e.s==='lt'||e.s==='br'||e.s==='bl'){const s=e.s;const p1=this.pt(a,s[0]==='r'&&s==='rr'?'r':s[0],e.fo||0);const p2=this.pt(b,s==='rr'?'r':s[1],e.ti||0);
+    if(e.via)return[p1,...e.via,p2];}return _route.call(this,e,a,b)};
+/* sub-nodes of QC group: blocking mechanics */
+d3nodes.find(n=>n.id==='block').group='qc';
+const _vis=Diagram.prototype.vis;
+
+/* ======================= tab wiring ======================= */
+const DIAG=[d1,d2,d3];
+const LEG=[d1.def.legendHTML,
+ `<div class="legend"><span><i class="o1" style="border-color:#2563eb"></i>Student 1</span><span><i style="border-color:#16a34a"></i>Student 2</span><span><i style="border-color:#7c3aed"></i>Student 3</span><span><i style="border-color:#ea580c"></i>Student 4</span><span><i style="border-color:#475569"></i>כולם</span><span>◆ שער אישור</span></div><p class="hint">צבע = אחראי ראשי. סוג עבודה (עצמאית/מקבילית/משותפת) מופיע בפירוט המשימה. אזורים: קו כחול = היום · ירוק = פתיחת השוואה סטטיסטית · אדום = שבוע הצגות והגשה. חצים (כפתור "תלויות") מראים מה חוסם מה.</p>`,
+ `<div class="legend"><span><i style="border-color:#0891b2"></i>הגעה</span><span><i style="border-color:#2563eb"></i>תחנת עבודה</span><span><i style="border-color:#7c3aed"></i>תור/המתנה</span><span><i style="border-color:#d97706"></i>החלטה/הסתעפות</span><span><i style="border-color:#16a34a"></i>סיום מוצלח</span><span><i style="border-color:#dc2626"></i>נטישה/כישלון/סגירה</span></div><p class="hint">חץ כתום = לולאה חוזרת · מקווקו = תנאי מיוחד. תגית אדומה "השערה" = נקודה שעלולה ליצור עומס – <b>לא הוכחה</b>, תיבדק רק אחרי הרצה. ⊕ ליד "בדיקת איכות" מרחיב את מנגנון החסימה.</p>`];
+let ci=-1;
+function activate(i){ci=i;cur=DIAG[i];document.querySelectorAll('.tab').forEach((t,k)=>t.setAttribute('aria-selected',k===i));
+  $('#legend').innerHTML=LEG[i];const ex=$('#extra');ex.style.display=i===1?'block':'none';if(i===1)ex.innerHTML=workload();
+  $('#depsBtn').style.display=i===1?'':'none';cur.render(world);showDetail(cur);requestAnimationFrame(fit);history.replaceState(null,'','#d'+(i+1))}
+document.querySelectorAll('.tab').forEach((t,k)=>t.addEventListener('click',()=>activate(k)));
+// QC expansion: attach toggle to qc node & tweak nodes
+d3nodes.find(n=>n.id==='qc').toggle='qc';
+window.addEventListener('resize',()=>fit());
+const h=location.hash.match(/^#d([123])$/);activate(h?+h[1]-1:0);
+</script>
+</body>
+</html>
