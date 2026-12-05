@@ -1,15 +1,17 @@
 # Fix Before Paste - Repair Lab Simulation
 
-Group project for the Simulation course (terminating discrete-event simulation of a device repair lab, one day = minutes 0-480). Submission: Sunday 10.01.2027, as a Colab notebook.
+Terminating discrete-event simulation (one day, minutes 0-480). Submission: 10.01.2027 as a Colab notebook.
 
-## Contents so far
-
-| File | What it is |
-| --- | --- |
-| `project_diagrams.html` | Interactive diagrams (open in a browser): project structure, project workflow with owners, gates and dates, and the system process flow |
-| `PROJECT_PLAN.md` | Tasks T0-T20, owners, reviewers, dates and gates |
-
-## Method
-
-Spec-Driven Development: Understand, Specify, Design, Implement, Validate, Analyze, Document. No stage starts before the group approves the previous gate.
-The detailed task cards (goal, steps, deliverables, defense questions) live in the shared Claude Docs document "Task documents - Fix Before Paste (T0-T20)".
+| Folder | Purpose | Tasks |
+| --- | --- | --- |
+| `00_management` | Plan, decisions, assumptions, open questions | T0 |
+| `01_specification` | System specification and requirements | T1 |
+| `02_data_and_fitting` | Distribution fitting for the two Excel sheets | T2 |
+| `03_sampling` | Sampling algorithms and derivations | T3 |
+| `04_design` | Class design, event specification and diagrams | T4, T5 |
+| `05_implementation` | Engine, stations, finance, alternatives (`src`) and the Colab notebook | T6-T9, T13 |
+| `06_verification` | Test plan and scenarios | T10 |
+| `07_experiments` | Baseline, packages, experiment design, results | T11, T12, T14-T16 |
+| `08_report_and_presentation` | Final report and presentation | T17-T20 |
+| `diagrams` | Interactive project diagrams | - |
+| `data` | Input data (Excel samples) | T2 |
