@@ -45,23 +45,3 @@ The interactive version (zoom, expand and collapse, click for details) is `diagr
 **3. Simulated system process flow**
 
 ![System process flow](diagrams/project_system_flow.png)
-
-### Class design diagrams (T4)
-
-Sources and the scripts that generate them are in `04_design/diagram_sources`.
-
-**Overview of class names**
-
-![Overview of class names](04_design/diagrams/1_overview_class_names.png)
-
-**Part A: engine**
-
-![Part A engine](04_design/diagrams/2_part_A_engine.png)
-
-**Part B: resources and entities**
-
-![Part B resources and entities](04_design/diagrams/3_part_B_resources_entities.png)
-
-**Part C: events**
-
-![Part C events](04_design/diagrams/4_part_C_events.png)
