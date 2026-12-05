@@ -361,8 +361,8 @@ def part_c():
         y += c['h'] + 30
     # stubs above ServiceEndEvent
     sx1, sx2 = L2_X + 50, L2_X + 210
-    p.stub('Station', 'part B', sx1 - 55, y_stub, 110, None)
-    p.stub('Worker', 'part B', sx2 - 55, y_stub, 110, None)
+    p.stub('Station', 'part B', sx1 - 70, y_stub, 140, None)
+    p.stub('Worker', 'part B', sx2 - 70, y_stub, 140, None)
     ystub_bot = y_stub + 40
     p.seg(sx1, ystub_bot, sx1, see['y'], 'plain', 'Each ServiceEndEvent belongs to one Station')
     p.seg(sx2, ystub_bot, sx2, see['y'], 'plain', 'Each ServiceEndEvent belongs to one Worker')

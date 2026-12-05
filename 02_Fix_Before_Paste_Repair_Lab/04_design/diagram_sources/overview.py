@@ -53,9 +53,9 @@ def overview():
     p.seg(394, R4 + 22, 620, R4 + 22, 'plain')
     p.seg(620, R4 + 22, 620, R3 + H, 'plain', 'A WaitingQueue holds waiting Devices')
     p.mh(394, R4 + 22, 1, '0..1'); p.mv(620, R3 + H, 1, '0..*')
-    p.seg(X[0] + W, R5 + 28, 660, R5 + 28, 'plain')
-    p.seg(660, R5 + 28, 660, R3 + H, 'plain', 'A Worker holds at most one Device while serving')
-    p.mh(X[0] + W, R5 + 28, 1, '0..1'); p.mv(660, R3 + H, 1, '0..1')
+    p.seg(X[0] + W, R5 + 28, 740, R5 + 28, 'plain')
+    p.seg(740, R5 + 28, 740, R3 + H, 'plain', 'A Worker holds at most one Device while serving')
+    p.mh(X[0] + W, R5 + 28, 1, '0..1'); p.mv(740, R3 + H, 1, '0..1')
     # Device owns Customer
     p.seg(X[2] + W, R3 + 28, X[3], R3 + 28, 'comp', 'Device owns at most one Customer')
     p.mh(X[2] + W, R3 + 28, 1, '1'); p.mh(X[3], R3 + 28, -1, '0..1')
@@ -85,7 +85,7 @@ def overview():
     tr = sy - 36
     see_cx = LX + LW // 2
     p.seg(see_cx, tr, see_cx, ys[-1] + H + 1, 'gen', 'Six service-end events are kinds of ServiceEndEvent')
-    p.seg(sx[0] + SW // 2, tr, see_cx, tr, 'plain')
+    p.seg(sx[0] + SW // 2, tr, sx[-1] + SW // 2, tr, "plain")
     for x in sx:
         p.seg(x + SW // 2, sy, x + SW // 2, tr, 'plain')
     # enumerations
