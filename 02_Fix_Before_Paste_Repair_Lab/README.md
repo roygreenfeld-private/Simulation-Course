@@ -27,3 +27,41 @@ Task owners, reviewers, dates and gates are in `00_management/PROJECT_PLAN.md`. 
 - Report text is in Hebrew (RTL). Code comments, variable names and class names are in English only.
 - Sampling inside the simulation comes only from `random.random()`, using the course algorithms.
 - Every deliverable file starts with its owner, reviewer and task, and keeps a status line.
+
+## Diagrams
+
+The interactive version (zoom, expand and collapse, click for details) is `diagrams/project_diagrams.html`. Download it and open it in a browser. The images below are snapshots of it.
+
+### Project diagrams
+
+**1. Project structure**
+
+![Project structure](diagrams/project_structure.png)
+
+**2. Project workflow: tasks, owners, gates and timeline**
+
+![Project workflow](diagrams/project_workflow.png)
+
+**3. Simulated system process flow**
+
+![System process flow](diagrams/project_system_flow.png)
+
+### Class design diagrams (T4)
+
+Sources and the scripts that generate them are in `04_design/diagram_sources`.
+
+**Overview of class names**
+
+![Overview of class names](04_design/diagrams/1_overview_class_names.png)
+
+**Part A: engine**
+
+![Part A engine](04_design/diagrams/2_part_A_engine.png)
+
+**Part B: resources and entities**
+
+![Part B resources and entities](04_design/diagrams/3_part_B_resources_entities.png)
+
+**Part C: events**
+
+![Part C events](04_design/diagrams/4_part_C_events.png)
