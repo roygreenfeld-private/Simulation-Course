@@ -149,7 +149,7 @@ def part_a():
     cfg = p.klass('Config', ['+ day_end_minutes : int', '+ last_arrival_minutes : int', '+ arrival_segments : list', '+ urgent_probability : float',
                              '+ store_box_times : list', '+ workers_per_station : dict', '+ quality_queue_limit : int', '+ repairs_before_break : int',
                              '+ break_duration_minutes : int', '+ shipment_departure_times : list', '+ shipment_capacity_units : int',
-                             '+ ... (all other lab parameters)'], [], c1, y1, W)
+                             '+ ... (all other lab parameters)'], ['+ create_modified_copy(changes) : Config'], c1, y1, W)
     exp = p.klass('Experiment', ['+ experiment_name : str', '+ replication_count : int', '+ metric_names : list[str]', '+ base_random_seed : int',
                                  '+ significance_level : float', '+ relative_precision_gamma : float'],
                   ['+ run_initial_replications()', '+ add_replications(extra_count)', '+ compare_with(other_experiment)',
@@ -157,10 +157,10 @@ def part_a():
     y2 = y1 + max(cfg['h'], exp['h']) + 110
     sim = p.klass('Simulation', ['+ current_time : float', '+ next_creation_order : int', '+ next_device_serial_number : int'],
                   ['+ schedule_event(event)', '+ schedule_initial_events()', '+ run_until_day_end()', '+ register_new_device(device)',
-                   '+ close_day()', '+ can_start_work_now() : bool', '+ check_invariants()', '+ get_repair_station_for(device)'], c2, y2, W)
+                   '+ build_stations()', '+ can_start_work_now() : bool', '+ check_invariants()', '+ get_repair_station_for(device)'], c2, y2, W)
     stat = p.klass('Statistics', ['+ status_counts : dict', '+ total_revenue : float', '+ total_costs : float', '+ total_penalties : float',
                                   '+ total_blocked_minutes : float', '+ average_queue_length_by_station : dict', '+ utilization_by_station : dict'],
-                   ['+ compute_run_results(devices, stations)', '+ net_daily_profit() : float', '+ on_time_delivery_rate() : float',
+                   ['+ close_day(devices, stations, day_end_time)', '+ compute_run_results(devices, stations)', '+ net_daily_profit() : float', '+ on_time_delivery_rate() : float',
                     '+ check_every_device_classified_once(...)'], c3, y2, W)
     y_sa_line = int(y2 + 0.72 * sim['h'])
     y3 = y_sa_line + 72

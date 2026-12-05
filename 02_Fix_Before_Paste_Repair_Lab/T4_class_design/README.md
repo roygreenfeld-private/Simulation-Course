@@ -7,4 +7,4 @@ Class diagram for the repair lab simulation (group 59).
 
 Published canvas: https://claude.ai/artifact/986nRHCybjticoPDPV9o3Z
 
-Still to add for T4: `CLASS_DESIGN.md` (CRC cards, relations, answers to the guiding and defense questions).
+Design notes and CRC cards: `CLASS_DESIGN.md`.
