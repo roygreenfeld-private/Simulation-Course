@@ -10,7 +10,7 @@ Method: Spec-Driven Development (Understand, Specify, Design, Implement, Validat
 | --- | --- | --- | --- |
 | `00_management` | `PROJECT_PLAN.md`, `ASSUMPTIONS.md`, `DECISIONS.md`, `OPEN_QUESTIONS.md` | T0 | Plan written |
 | `01_specification` | `SYSTEM_SPECIFICATION.md`, `REQUIREMENTS.md` | T1 | Not started |
-| `02_data_and_fitting` | `DATA_ANALYSIS.md` (distribution fitting for the two Excel sheets) | T2 | Not started |
+| `02_data_and_fitting` | `DATA_ANALYSIS.md` and `T2_distribution_fitting.ipynb` (distribution fitting for the two Excel sheets) | T2 | Draft ready for review |
 | `03_sampling` | `SAMPLING_METHODS.md` (derivations and validation) | T3 | Not started |
 | `04_design` | `CLASS_DESIGN.md`, `EVENT_SPECIFICATION.md`, `diagrams/` (class diagrams as PNG), `diagram_sources/` (sources and scripts that generate them) | T4, T5 | T4 written, T5 not started |
 | `05_implementation` | `src/` for the engine, stations, finance module and alternatives | T6-T9, T13 | Not started |
