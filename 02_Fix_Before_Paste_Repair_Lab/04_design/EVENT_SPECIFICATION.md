@@ -18,6 +18,8 @@
 
 **עדכון 14.12.2026:** תרשימי הטיפול (6–8) וה-9 נבנו מחדש בסימול של סרטון 75 (ראו סעיף 2.1). תרשים האירועים (5) לא השתנה, כי סרטון 75 לא עוסק בו.
 
+**עדכון 16.12.2026 (T7):** בטבלת הקשתות (סעיף 4) נוסף התנאי now < 480 בשלוש שורות שבהן היה חסר: הגעות → `IntakeEnd`, ‏`DiagnosisEnd` ו-`PickupServiceEnd`. כך כל קשת שמתחילה שירות מציגה את הכלל של H-06 ו-H-11, שנבדק בקוד במקום אחד (`Station.start_next_service`). התרשימים עצמם לא השתנו.
+
 התוויות בתרשימים באנגלית, כדי שיתאימו לשמות המחלקות והשיטות בקוד. הטקסט המסביר הוא בעברית.
 
 ---
@@ -98,15 +100,15 @@
 |---|---|---|---|
 | `PrivateArrival` ← עצמו | עבה | ההגעה הבאה לפני 420 | Exp מקוטע |
 | `PrivateArrival → IntakePatienceExpiry` | עבה | תמיד | 20 רגיל, 14 דחוף |
-| `PrivateArrival`, `StoreBoxArrival → IntakeEnd` | עבה | פקיד קליטה פנוי | U(1,3) |
+| `PrivateArrival`, `StoreBoxArrival → IntakeEnd` | עבה | פקיד קליטה פנוי ו-now < 480 (מתקיים תמיד, כי כל ההגעות לפני 420) | U(1,3) |
 | `IntakeEnd` ← עצמו | עבה | תור הקליטה לא ריק, ועוד now < 480 | U(1,3) |
-| `IntakeEnd → DiagnosisEnd`, וגם `DiagnosisEnd` ← עצמו | עבה | מאבחן פנוי (ותור לא ריק) | Exp(0.2293) |
+| `IntakeEnd → DiagnosisEnd`, וגם `DiagnosisEnd` ← עצמו | עבה | מאבחן פנוי, תור האבחון לא ריק ו-now < 480 | Exp(0.2293) |
 | `DiagnosisEnd → RepairEnd`, `TechnicianBreakEnd → RepairEnd`, `QualityCheckEnd → RepairEnd`, `RepairEnd` ← עצמו | עבה | טכנאי פנוי, תור התיקון לא ריק ו-now < 480 | f_R, Normal, או 0.6 × דגימה (חוזר) |
 | `RepairEnd → QualityCheckEnd`, `QualityCheckEnd` ← עצמו | עבה | תור הבדיקה לא מלא, הבודק פנוי ו-now < 480 | f_Q |
 | `RepairEnd → TechnicianBreakEnd`, `QualityCheckEnd → TechnicianBreakEnd` | עבה | 6 תיקונים, המכשיר עזב, now < 480 | 10 |
 | `QualityCheckEnd → PackingEnd`, `PackingEnd` ← עצמו | עבה | עבר, עובד אריזה פנוי, now < 480 | Normal(2.5, 0.5) > 0 |
 | `PackingEnd → PickupArrival` | עבה | מכשיר פרטי | U(10,25) |
-| `PickupArrival → PickupServiceEnd`, `PickupServiceEnd` ← עצמו | עבה | פקיד איסוף פנוי | U(1,2.5) |
+| `PickupArrival → PickupServiceEnd`, `PickupServiceEnd` ← עצמו | עבה | פקיד איסוף פנוי, תור האיסוף לא ריק ו-now < 480 | U(1,2.5) |
 | `PickupArrival → PickupPatienceExpiry` | עבה | תמיד | 15 |
 | `PickupPatienceExpiry → PickupArrival` | עבה | הביקור נוכחי והלקוח עדיין בתור | 30 |
 
