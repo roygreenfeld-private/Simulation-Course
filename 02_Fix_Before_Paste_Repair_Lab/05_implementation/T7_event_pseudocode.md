@@ -14,8 +14,8 @@
 |---|---|
 | דוגמים | מתודות של `SamplingAlgorithms`, ערכי Enum, פרמטרים מ-`config` (החלטות 25, 32) |
 | מכפילי משך (0.6 תיקון חוזר, 0.8 מצב מהיר בקצר) | בתוך דוגם התחנה, שמקבל `device` (החלטה 31) |
-| `creation_order` | נקבע ב-`Simulation.schedule_event` (T4 לא קובע; המלצה) |
-| מספר סידורי של מכשיר | נקבע ב-`Simulation.register_new_device` (T4 לא קובע; המלצה) |
+| `creation_order` | נקבע ב-`Simulation.schedule_event` (T4 לא קובע; אושר 16.12) |
+| מספר סידורי של מכשיר | נקבע ב-`Simulation.register_new_device` (T4 לא קובע; אושר 16.12) |
 | שמות תחנות | מחרוזות (החלטה 16): `"intake"`, `"diagnosis"`, `"short_repair"`, `"complex_repair"` |
 
 </div>
@@ -214,12 +214,13 @@ process_event(simulation):
 
 | רכיב | דרישה |
 |---|---|
-| `Simulation` | `current_time`, `config`, `sampling_algorithms`, `stations_by_name` (מפתחות מחרוזת), `schedule_event(event)` שקובעת `creation_order`, `can_start_work_now()` (`current_time < day_end_minutes`), `register_new_device(device)` שקובעת `serial_number` ומוסיפה ל-`all_devices`, `get_repair_station_for(device)` |
+| `Simulation` | `current_time`, `config`, `sampling_algorithms`, `stations_by_name` (מפתחות מחרוזת), `schedule_event(event)` שקובעת `creation_order`, `can_start_work_now()` (`current_time < day_end_minutes`), `register_new_device(device)` שקובעת `serial_number` ומוסיפה ל-`all_devices`, `get_repair_station_for(device)`. **בנאי:** פרמטר אופציונלי `sampling_algorithms=None` (אם לא הועבר, נוצר מה-seed כרגיל; נדרש לתרחישי הבדיקה). **`build_stations`:** עובדים ממוספרים מ-1, וכל `Technician` נבנה עם `Technician(number, config.repairs_before_break)` |
 | `Event` | `__init__(event_time)` ושדה `same_time_priority` לפי מחלקה. `ServiceEndEvent.__init__(event_time, station, worker)` אחיד לכל ששת סיומי השירות, כי `start_next_service` יוצרת אותם דרך `service_end_event_class` |
 | `Device` | `Device(source, device_type, arrival_time, is_urgent, customer)`, ושאר השדות לפי החלטה 21 עם ערכי התחלה: `repair_route=None`, `failed_inspections_count=0`, `repair_end_time=None`, `packing_end_time=None`, `billable_repair_minutes=0`, `blocked_minutes=0`, `started_service_station_names=set()`, `final_status=None` |
 | `Customer` | `Customer(intake_patience_minutes)`, `current_visit_token=0` |
-| `Config` | `urgent_probability`, `intake_patience_regular`, `intake_patience_urgent`, `complex_repair_probability_by_type`, `repairs_before_break`, `break_duration_minutes`, `short_repair_duration_factor`, `repeat_repair_duration_factor`, `quality_queue_limit`, `workers_per_station`, `day_end_minutes` |
+| `Config` | `urgent_probability`, `intake_patience_regular`, `intake_patience_urgent`, `complex_repair_probability_by_type`, `repairs_before_break`, `break_duration_minutes`, `short_repair_duration_factor`, `repeat_repair_duration_factor`, `quality_queue_limit`, `workers_per_station`, `day_end_minutes`. `create_modified_copy` (החלטה 33) מאפשרת לשנות גם רשימות (`store_box_times`, `shipment_departure_times`) |
 | `SamplingAlgorithms` | `sample_next_private_arrival_time(now)`, `sample_device_type()`, `sample_event_happens(p)`, `sample_store_box_size()`, `sample_repair_route(device_type)`, ודוגם לכל תחנה שמקבל `device`: קליטה, אבחון, תיקון קצר, תיקון מורכב |
 | Enums | `DeviceSource`, `DeviceType`, `RepairRoute`, `FinalStatus` |
+| `Statistics.close_day` (T9) | לפני חישוב הממוצעים: `update_length_area(480)` לכל תור. לעובד שעדיין משרת ב-480: מוסיפים `480 − service_start_time` לזמן העבודה **בלי** `finish_serving`, כדי שהמכשיר יישאר אצלו לסיווג ולחישוב דקות התיקון והחסימה |
 
 </div>
