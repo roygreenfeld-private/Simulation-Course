@@ -107,7 +107,7 @@ def quality_end():
         n('d4', 'Quality queue not full AND\na blocked technician exists?', 'dec'),
         n('u1', 'Choose the blocked technician whose repair\nended first (tie: lowest device serial number)\nand add its device to the quality queue'),
         n('u1s', 'device.blocked_minutes +=\nnow - device.repair_end_time', 'stat'),
-        n('u2', 'Release that technician: break if it has\n6 repairs, otherwise start the next repair'),
+        n('u2', 'Release that technician: if now < 480: break (if it has 6 repairs)\nor start the next repair (otherwise)'),
         n('sch4', 'Schedule a TechnicianBreakEnd event at now + 10\nor a RepairEnd event at now + duration\n(according to the case)', 'sch'),
         n('end', 'Return', 'end'),
     ]
@@ -132,7 +132,7 @@ def shipment_departure():
                                    '(departures at 60, 120, ..., 480; priority 4 = after every service end of the same minute)')]
     L += [
         n('s', 'ShipmentDeparture\nevent', 'start'),
-        n('a1', 'remaining_units = 8, loaded_devices = empty\nwaiting devices = store devices that finished\npacking, in packing-completion order'),
+        n('a1', 'remaining_units = 8, loaded_devices = empty\nwaiting devices = store devices that finished\npacking, in packing-completion order\n(tie: lowest device serial number)'),
         n('d1', 'Another device in the list\nand remaining_units > 0?', 'dec'),
         n('d2', 'units(device) <= remaining_units?\n(speaker 1, projector 2, camera 1)', 'dec'),
         n('ld', 'LOAD: remove the device from the waiting list\nremaining_units -= units(device)\nadd it to loaded_devices'),
