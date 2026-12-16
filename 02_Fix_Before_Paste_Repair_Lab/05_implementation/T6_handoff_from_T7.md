@@ -6,7 +6,7 @@
 
 **המטרה:** לכתוב את T6 כך שקוד T7 יתחבר אליו בלי שינויים. כל מה שכאן כבר נקבע ב-T4, או אושר על ידי S1 ב-16.12 במקומות ש-T4 לא קבע.
 
-**מה כבר קיים בענף `t7-stations-1-4`** (תיקייה `05_implementation`):
+**מה כבר קיים ב-`main`** (תיקייה `05_implementation`):
 
 | קובץ | תוכן |
 |---|---|
@@ -56,9 +56,5 @@
 3. מספר ההנחות: 25 ביומן, 26 ב-`CLASS_DESIGN.md`.
 4. טבלת החלטה 30: חסרות הקשתות העצמיות, השורות של `PrivateArrivalEvent` ו-`StoreBoxArrivalEvent`, ומי מתזמן את `IntakePatienceExpiryEvent` (התשובה: `PrivateArrivalEvent`, בכל הגעה).
 5. להוסיף את השדה `Technician.repairs_before_break` ואת הפרמטר `sampling_algorithms` בבנאי של `Simulation`.
-
-## 4. שאלה פתוחה לקבוצה
-
-מי מיזג את `t3-sampling` ל-`main` (PR #2, ‏11.12), והאם זה היה גם אישור הבדיקה של S4 ל-T3?
 
 </div>
