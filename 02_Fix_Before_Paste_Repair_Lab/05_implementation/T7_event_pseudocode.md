@@ -156,7 +156,7 @@ hand_over_device(simulation, device):
   [STATS]  device.repair_end_time = now                                  # T5_2 a2
   [STATS]  device.billable_repair_minutes += now - worker.service_start_time
   quality_station = stations_by_name["quality_check"]
-  if quality_station.waiting_queue.is_full():                            # T5_2 d1 (6 waiting; 12 in package D)
+  if quality_station.waiting_queue.is_full():                            # T5_2 d1 (6 waiting; 12 with package D, queue extension)
       return False                                                       # T5_2 b1 BLOCKED: no release,
                                                                          #   no break, nothing scheduled
   [STATE]  quality_station.admit_device(device, simulation)              # T5_2 c1
