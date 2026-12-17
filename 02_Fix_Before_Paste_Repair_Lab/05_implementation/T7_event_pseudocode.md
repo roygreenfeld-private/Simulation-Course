@@ -64,7 +64,8 @@ process_event(simulation):
                piecewise Exp: [0,120) mean 4 | [120,300) mean 3 | [300,420) mean 5;
                a sample that crosses a boundary is cancelled and resampled from the boundary
              if next_time is not None:                            # None after 420 (A-06)
-                 simulation.schedule_event(PrivateArrivalEvent(next_time))
+                 next_class = simulation.get_event_class("private_arrival")   # same lookup the engine uses for the first arrival
+                 simulation.schedule_event(next_class(next_time))
   # 2. device and customer
   [STATE]  device_type = sampling.sample_device_type()            # 0.50 / 0.25 / 0.25
   [STATE]  is_urgent  = sampling.sample_event_happens(config.urgent_probability)   # 0.295
