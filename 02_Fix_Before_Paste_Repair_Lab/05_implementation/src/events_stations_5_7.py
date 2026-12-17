@@ -11,25 +11,10 @@ So a packing that ends exactly at a departure time is loaded (0 before 4), and a
 customer who can start service exactly when the patience ends stays (0 before 3).
 """
 
-from config import REPAIR_STATION_NAMES
+from config import (PACKING_STATION_NAME, PICKUP_STATION_NAME, QUALITY_CHECK_STATION_NAME,
+                    REPAIR_STATION_NAMES)
 from enums import DeviceSource, FinalStatus
 from event import Event, ServiceEndEvent
-
-QUALITY_STATION_NAME = "quality_check"
-
-
-def classify_as_delivered(simulation, device):
-    """Final status of a device that reaches its owner NOW: delivered, or delivered late.
-
-    The device is classified exactly once (PDF p.6). A second call is a bug, so it raises.
-    Late means strictly after the commitment (A-12, Device.is_late).
-    """
-    if device.final_status is not None:
-        raise RuntimeError(f"{device!r} was already classified as {device.final_status.name}")
-    if device.is_late(simulation.current_time, simulation.config):
-        device.final_status = FinalStatus.DELIVERED_LATE
-    else:
-        device.final_status = FinalStatus.DELIVERED
 
 
 # ======================================================================
@@ -51,7 +36,7 @@ class QualityCheckEndEvent(ServiceEndEvent):
         failed = simulation.sampling_algorithms.sample_inspection_failure(
             inspection_number, device.repair_route)
         if not failed:
-            simulation.stations_by_name["packing"].admit_device(device, simulation)
+            simulation.stations_by_name[PACKING_STATION_NAME].admit_device(device, simulation)
             return True
         # The counter goes up BEFORE the device joins the repair queue: a free technician
         # starts it inside admit_device, and the 0.6 factor depends on this counter.
@@ -59,7 +44,7 @@ class QualityCheckEndEvent(ServiceEndEvent):
         if device.failed_inspections_count == 1:
             simulation.get_repair_station_for(device).admit_device(device, simulation)
         else:
-            device.final_status = FinalStatus.FAILED     # second failure: recycled at once
+            device.classify(FinalStatus.FAILED)          # second failure: recycled at once
         return True
 
     @staticmethod
@@ -71,7 +56,7 @@ class QualityCheckEndEvent(ServiceEndEvent):
         return device.failed_inspections_count + 1
 
     def after_service_end(self, simulation):
-        quality_station = simulation.stations_by_name[QUALITY_STATION_NAME]
+        quality_station = simulation.stations_by_name[QUALITY_CHECK_STATION_NAME]
         while not quality_station.waiting_queue.is_full():
             blocked = self._blocked_technician_to_release(simulation)
             if blocked is None:
@@ -153,14 +138,14 @@ class PickupArrivalEvent(Event):
         expiry_class = simulation.get_event_class("pickup_patience_expiry")
         simulation.schedule_event(expiry_class(
             now + simulation.config.pickup_patience_minutes, device, visit_token))
-        simulation.stations_by_name["pickup"].admit_device(device, simulation)   # a free clerk starts at once
+        simulation.stations_by_name[PICKUP_STATION_NAME].admit_device(device, simulation)   # a free clerk starts at once
 
 
 class PickupServiceEndEvent(ServiceEndEvent):
     """The clerk handed the device to its owner: the delivery is complete (PDF p.5)."""
 
     def hand_over_device(self, simulation, device):
-        classify_as_delivered(simulation, device)
+        device.classify_as_delivered(simulation.current_time, simulation.config)
         return True
 
 
@@ -178,7 +163,7 @@ class PickupPatienceExpiryEvent(Event):
     def process_event(self, simulation):
         if not self.device.customer.is_current_visit(self.visit_token):
             return                                   # an older visit: must not touch the new one
-        pickup_queue = simulation.stations_by_name["pickup"].waiting_queue
+        pickup_queue = simulation.stations_by_name[PICKUP_STATION_NAME].waiting_queue
         if not pickup_queue.remove_device(self.device, simulation.current_time):
             return                                   # the service already started: stale
         arrival_class = simulation.get_event_class("pickup_arrival")
@@ -201,15 +186,15 @@ class ShipmentDepartureEvent(Event):
             raise RuntimeError("the simulation has no shipment: call prepare_day first")
         loaded_devices = simulation.shipment.load_next_shipment(simulation.current_time)
         for device in loaded_devices:
-            classify_as_delivered(simulation, device)
+            device.classify_as_delivered(simulation.current_time, simulation.config)
 
 
 def event_classes_for_stations_5_7():
     """The entries of Simulation.event_classes that T8 provides."""
     return {
-        "quality_check": QualityCheckEndEvent,
-        "packing": PackingEndEvent,
-        "pickup": PickupServiceEndEvent,
+        QUALITY_CHECK_STATION_NAME: QualityCheckEndEvent,
+        PACKING_STATION_NAME: PackingEndEvent,
+        PICKUP_STATION_NAME: PickupServiceEndEvent,
         "pickup_arrival": PickupArrivalEvent,
         "pickup_patience_expiry": PickupPatienceExpiryEvent,
         "shipment_departure": ShipmentDepartureEvent,

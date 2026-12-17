@@ -13,6 +13,9 @@ f_R and f_Q; Box-Muller (cos only, PD-08) for the normal variable.
 
 import math
 
+from config import (COMPLEX_REPAIR_STATION_NAME, DIAGNOSIS_STATION_NAME, INTAKE_STATION_NAME,
+                    PACKING_STATION_NAME, PICKUP_STATION_NAME, QUALITY_CHECK_STATION_NAME,
+                    SHORT_REPAIR_STATION_NAME)
 from enums import RepairRoute
 
 
@@ -24,13 +27,13 @@ class SamplingAlgorithms:
 
         # station name -> sampler (device -> minutes), used when the stations are built
         self._service_samplers = {
-            "intake": self.sample_service_duration_at_intake,
-            "diagnosis": self.sample_service_duration_at_diagnosis,
-            "short_repair": self.sample_service_duration_at_short_repair,
-            "complex_repair": self.sample_service_duration_at_complex_repair,
-            "quality_check": self.sample_service_duration_at_quality_check,
-            "packing": self.sample_service_duration_at_packing,
-            "pickup": self.sample_service_duration_at_pickup,
+            INTAKE_STATION_NAME: self.sample_service_duration_at_intake,
+            DIAGNOSIS_STATION_NAME: self.sample_service_duration_at_diagnosis,
+            SHORT_REPAIR_STATION_NAME: self.sample_service_duration_at_short_repair,
+            COMPLEX_REPAIR_STATION_NAME: self.sample_service_duration_at_complex_repair,
+            QUALITY_CHECK_STATION_NAME: self.sample_service_duration_at_quality_check,
+            PACKING_STATION_NAME: self.sample_service_duration_at_packing,
+            PICKUP_STATION_NAME: self.sample_service_duration_at_pickup,
         }
 
     # ==================================================================

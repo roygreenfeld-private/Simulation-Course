@@ -9,6 +9,8 @@ Same-minute priorities (T4 decision 28, PDF p.5):
     3 patience expiries (4 shipment departures belongs to T8).
 """
 
+from config import (COMPLEX_REPAIR_STATION_NAME, DIAGNOSIS_STATION_NAME, INTAKE_STATION_NAME,
+                    QUALITY_CHECK_STATION_NAME, SHORT_REPAIR_STATION_NAME)
 from customer import Customer
 from device import Device
 from enums import DeviceSource, FinalStatus
@@ -51,7 +53,7 @@ class PrivateArrivalEvent(Event):
         simulation.schedule_event(expiry_class(now + patience, device))
 
         # 4. join the intake queue; a free clerk starts at once
-        simulation.stations_by_name["intake"].admit_device(device, simulation)
+        simulation.stations_by_name[INTAKE_STATION_NAME].admit_device(device, simulation)
 
 
 class StoreBoxArrivalEvent(Event):
@@ -62,7 +64,7 @@ class StoreBoxArrivalEvent(Event):
     def process_event(self, simulation):
         sampling = simulation.sampling_algorithms
         now = simulation.current_time
-        intake_station = simulation.stations_by_name["intake"]
+        intake_station = simulation.stations_by_name[INTAKE_STATION_NAME]
 
         box_size = sampling.sample_store_box_size()
         for _ in range(box_size):
@@ -85,9 +87,9 @@ class IntakePatienceExpiryEvent(Event):
         self.device = device
 
     def process_event(self, simulation):
-        intake_queue = simulation.stations_by_name["intake"].waiting_queue
+        intake_queue = simulation.stations_by_name[INTAKE_STATION_NAME].waiting_queue
         if intake_queue.remove_device(self.device, simulation.current_time):
-            self.device.final_status = FinalStatus.ABANDONED_AT_INTAKE
+            self.device.classify(FinalStatus.ABANDONED_AT_INTAKE)
         # else: intake already started, a stale event, nothing to do (A-02, decision 30)
         # the 20 ILS penalty is charged at closing from final_status (decisions 26, 33)
 
@@ -100,7 +102,7 @@ class IntakeEndEvent(ServiceEndEvent):
     """Intake ended: the device moves on to diagnosis (PDF p.3)."""
 
     def hand_over_device(self, simulation, device):
-        simulation.stations_by_name["diagnosis"].admit_device(device, simulation)
+        simulation.stations_by_name[DIAGNOSIS_STATION_NAME].admit_device(device, simulation)
         return True
 
 
@@ -131,7 +133,7 @@ class RepairEndEvent(ServiceEndEvent):
         device.repair_end_time = now                                  # a2: release order if blocked
         device.billable_repair_minutes += now - technician.service_start_time  # repair time only
 
-        quality_station = simulation.stations_by_name["quality_check"]
+        quality_station = simulation.stations_by_name[QUALITY_CHECK_STATION_NAME]
         if quality_station.waiting_queue.is_full():                   # d1 (6; 12 with package D)
             return False                                              # b1: blocked
 
@@ -161,10 +163,10 @@ def event_classes_for_stations_1_4():
     return {
         "private_arrival": PrivateArrivalEvent,
         "store_box_arrival": StoreBoxArrivalEvent,
-        "intake": IntakeEndEvent,
-        "diagnosis": DiagnosisEndEvent,
-        "short_repair": RepairEndEvent,
-        "complex_repair": RepairEndEvent,
+        INTAKE_STATION_NAME: IntakeEndEvent,
+        DIAGNOSIS_STATION_NAME: DiagnosisEndEvent,
+        SHORT_REPAIR_STATION_NAME: RepairEndEvent,
+        COMPLEX_REPAIR_STATION_NAME: RepairEndEvent,
         "technician_break_end": TechnicianBreakEndEvent,
         "intake_patience_expiry": IntakePatienceExpiryEvent,
     }

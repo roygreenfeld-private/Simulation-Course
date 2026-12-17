@@ -18,7 +18,7 @@ from device import Device
 from enums import DeviceSource, DeviceType, FinalStatus, RepairRoute
 from event_registry import all_event_classes
 from events_stations_5_7 import (PackingEndEvent, PickupArrivalEvent, PickupPatienceExpiryEvent,
-                                 ShipmentDepartureEvent, classify_as_delivered)
+                                 ShipmentDepartureEvent)
 from fake_sampling import FakeSampling
 from simulation import Simulation
 
@@ -166,18 +166,20 @@ def test_a_device_cannot_be_classified_twice():
     sim = new_sim()
     device = store_device(sim)
     sim.current_time = 10.0
-    classify_as_delivered(sim, device)
+    device.classify_as_delivered(sim.current_time, sim.config)
     with pytest.raises(RuntimeError):
-        classify_as_delivered(sim, device)
+        device.classify_as_delivered(sim.current_time, sim.config)
+    with pytest.raises(RuntimeError):
+        device.classify(FinalStatus.FAILED)       # every status goes through the same guard
 
 
 def test_delivery_exactly_at_the_deadline_is_not_late_and_one_minute_later_is():
     sim = new_sim()
     on_time, late = store_device(sim, 0.0), store_device(sim, 0.0)
     sim.current_time = 240.0                                  # the store commitment is 240
-    classify_as_delivered(sim, on_time)
+    on_time.classify_as_delivered(sim.current_time, sim.config)
     sim.current_time = 241.0
-    classify_as_delivered(sim, late)
+    late.classify_as_delivered(sim.current_time, sim.config)
     assert on_time.final_status == FinalStatus.DELIVERED
     assert late.final_status == FinalStatus.DELIVERED_LATE
 

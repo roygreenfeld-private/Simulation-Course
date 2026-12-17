@@ -10,9 +10,19 @@ import math
 
 from enums import DeviceType, RepairRoute
 
-STATION_NAMES = ("intake", "diagnosis", "short_repair", "complex_repair",
-                 "quality_check", "packing", "pickup")
-REPAIR_STATION_NAMES = ("short_repair", "complex_repair")   # the two stations with technicians
+# One constant per station: a typo in a string is found only at run time, a typo in a name at once.
+INTAKE_STATION_NAME = "intake"
+DIAGNOSIS_STATION_NAME = "diagnosis"
+SHORT_REPAIR_STATION_NAME = "short_repair"
+COMPLEX_REPAIR_STATION_NAME = "complex_repair"
+QUALITY_CHECK_STATION_NAME = "quality_check"
+PACKING_STATION_NAME = "packing"
+PICKUP_STATION_NAME = "pickup"
+
+STATION_NAMES = (INTAKE_STATION_NAME, DIAGNOSIS_STATION_NAME, SHORT_REPAIR_STATION_NAME,
+                 COMPLEX_REPAIR_STATION_NAME, QUALITY_CHECK_STATION_NAME,
+                 PACKING_STATION_NAME, PICKUP_STATION_NAME)
+REPAIR_STATION_NAMES = (SHORT_REPAIR_STATION_NAME, COMPLEX_REPAIR_STATION_NAME)   # the two stations with technicians
 
 
 class Config:
@@ -50,8 +60,9 @@ class Config:
 
         # ---------- workers (p.3-5); packages A, B, C change these ----------
         self.workers_per_station = {
-            "intake": 2, "diagnosis": 2, "short_repair": 2, "complex_repair": 2,
-            "quality_check": 1, "packing": 1, "pickup": 1,
+            INTAKE_STATION_NAME: 2, DIAGNOSIS_STATION_NAME: 2,
+            SHORT_REPAIR_STATION_NAME: 2, COMPLEX_REPAIR_STATION_NAME: 2,
+            QUALITY_CHECK_STATION_NAME: 1, PACKING_STATION_NAME: 1, PICKUP_STATION_NAME: 1,
         }
 
         # ---------- service-time distributions ----------

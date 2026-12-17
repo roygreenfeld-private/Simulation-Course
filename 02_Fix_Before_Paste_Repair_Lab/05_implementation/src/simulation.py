@@ -2,7 +2,8 @@ import heapq
 import math
 import random
 
-from config import REPAIR_STATION_NAMES, STATION_NAMES
+from config import (COMPLEX_REPAIR_STATION_NAME, QUALITY_CHECK_STATION_NAME,
+                    REPAIR_STATION_NAMES, SHORT_REPAIR_STATION_NAME, STATION_NAMES)
 from enums import DeviceSource, RepairRoute
 from event import Event
 from sampling_algorithms import SamplingAlgorithms
@@ -111,7 +112,7 @@ class Simulation:
 
     def _queue_limit(self, station_name):
         # Only the quality queue has a limit (PDF p.4); None means no limit.
-        if station_name == "quality_check":
+        if station_name == QUALITY_CHECK_STATION_NAME:
             return self.config.quality_queue_limit
         return None
 
@@ -292,7 +293,7 @@ class Simulation:
         (QualityCheckEndEvent) until it is full again. So after every event, a blocked
         technician and a queue that is not full never occur together.
         """
-        quality_station = self.stations_by_name.get("quality_check")
+        quality_station = self.stations_by_name.get(QUALITY_CHECK_STATION_NAME)
         if quality_station is None or quality_station.waiting_queue.is_full():
             return []
         if not self.check_blocked_technician_rule:
@@ -336,7 +337,7 @@ class Simulation:
     def get_repair_station_for(self, device):
         """The repair station that matches the route chosen at diagnosis."""
         if device.repair_route == RepairRoute.SHORT:
-            return self.stations_by_name["short_repair"]
+            return self.stations_by_name[SHORT_REPAIR_STATION_NAME]
         if device.repair_route == RepairRoute.COMPLEX:
-            return self.stations_by_name["complex_repair"]
+            return self.stations_by_name[COMPLEX_REPAIR_STATION_NAME]
         raise ValueError(f"{device!r} has no repair route yet")
