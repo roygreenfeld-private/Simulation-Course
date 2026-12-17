@@ -105,15 +105,6 @@ def test_break_time_is_not_busy_time():
     assert technician.total_busy_minutes == 8
 
 
-def test_take_break_if_needed_waits_for_t6():
-    technician = Technician(1, 6)
-    try:
-        technician.take_break_if_needed(None, None)
-    except NotImplementedError:
-        return
-    raise AssertionError("expected NotImplementedError until T6 exists")
-
-
 if __name__ == "__main__":
     tests = [value for name, value in sorted(globals().items()) if name.startswith("test_")]
     for test in tests:

@@ -94,12 +94,12 @@ class Technician(Worker):
     def take_break_if_needed(self, station, simulation):
         """Called by Station.release_worker right after the device left the technician.
 
-        Planned body (T7 pseudocode 2.6, T5_2 d2 -> c3 -> sch2):
-            if self.needs_break() and simulation.can_start_work_now():
-                self.start_break()
-                simulation.schedule_event(TechnicianBreakEndEvent(
-                    simulation.current_time + simulation.config.break_duration_minutes,
-                    station, self))
-        It needs Simulation and the Event classes, which come with T6.
+        After every repairs_before_break repairs the technician takes a break, unless
+        the day is over (no new work from minute 480). The break-end event class is
+        taken from the simulation, like the service-end classes of the stations.
         """
-        raise NotImplementedError("take_break_if_needed waits for T6 (Simulation, events)")
+        if self.needs_break() and simulation.can_start_work_now():
+            break_end_class = simulation.get_event_class("technician_break_end")
+            self.start_break()
+            break_end_time = simulation.current_time + simulation.config.break_duration_minutes
+            simulation.schedule_event(break_end_class(break_end_time, station, self))

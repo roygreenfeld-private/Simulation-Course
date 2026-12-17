@@ -27,18 +27,36 @@ class Station:
             return None
         return min(free_workers, key=lambda worker: worker.worker_number)
 
-    # The three methods below need Simulation and the event classes (T6).
-    # Their planned bodies are in T7_event_pseudocode.md, section 1.
+    # The three methods below use Simulation (clock, FEL) and are written by T6.
+    # Their bodies follow T7_event_pseudocode.md, section 1.
 
     def admit_device(self, device, simulation):
         """Add the device to the end of the queue, then try to start service (decision 31.6)."""
-        raise NotImplementedError("admit_device waits for T6 (Simulation)")
+        self.waiting_queue.add_device(device, simulation.current_time)
+        self.start_next_service(simulation)
 
     def start_next_service(self, simulation):
         """While now < 480, the queue is not empty and a worker is free: start a service
         and schedule its service-end event (decision 17)."""
-        raise NotImplementedError("start_next_service waits for T6 (Simulation, events)")
+        if not simulation.can_start_work_now():
+            return                                    # no new work from minute 480 (PDF p.6)
+        now = simulation.current_time
+        while not self.waiting_queue.is_empty():
+            worker = self.find_lowest_numbered_free_worker()
+            if worker is None:
+                break
+            device = self.waiting_queue.take_next_device(now)
+            device.started_service_station_names.add(self.station_name)
+            worker.start_serving(device, now)
+            duration = self.sample_service_duration(device)
+            simulation.schedule_event(self.service_end_event_class(now + duration, self, worker))
 
     def release_worker(self, worker, simulation):
-        """finish_serving, then take_break_if_needed, then start_next_service (decision 31.5)."""
-        raise NotImplementedError("release_worker waits for T6 (Simulation, events)")
+        """finish_serving, then take_break_if_needed, then start_next_service (decision 31.5).
+
+        The order matters: a technician who must take a break leaves first, so the
+        next device is not given to him.
+        """
+        worker.finish_serving(simulation.current_time)
+        worker.take_break_if_needed(self, simulation)
+        self.start_next_service(simulation)
