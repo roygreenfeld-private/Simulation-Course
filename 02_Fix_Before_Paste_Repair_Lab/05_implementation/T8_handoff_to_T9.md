@@ -4,7 +4,7 @@
 
 אחראי T9: S3 | בודק: S4 | נכתב ב-17.12.2026, בסוף T8.
 
-**נקודת המוצא:** `main` אחרי מיזוג T8 (ענף `t8-stations-5-7`, קומיטים `e0a7b2c` ו-`6753110`). 376 בדיקות עוברות. הפקודה: `cd 02_Fix_Before_Paste_Repair_Lab/05_implementation && python3 -m pytest -q tests`.
+**נקודת המוצא:** `main` אחרי מיזוג T8 והשלמותיו (קומיט `291ba9683f6299de92c37288095daa77650d1d8d`; הענף `t8-stations-5-7` מוזג, ומחיקתו בגיטהאב נעשית ידנית). 376 בדיקות עוברות. הפקודה: `cd 02_Fix_Before_Paste_Repair_Lab/05_implementation && python3 -m pytest -q tests`.
 
 **מקור מחייב:** `Project2027A.pdf` (עמ' 5–6 לסגירה ולכלכלה). בכל סתירה בין המסמך הזה ל-PDF, ה-PDF קובע.
 
@@ -19,7 +19,7 @@
 | שטח אורך התור | `WaitingQueue.queue_length_time_area`, `update_length_area(t)`, `average_queue_length(total_time)` | `src/waiting_queue.py` |
 | עובדים | `current_device`, `service_start_time`, `total_busy_minutes`. טכנאי: `is_blocked()`, `is_on_break`, `repairs_since_last_break` | `src/worker.py` |
 | מכשיר | `final_status`, `source`, `is_urgent`, `repair_route`, `failed_inspections_count`, `billable_repair_minutes`, `blocked_minutes`, `repair_end_time`, `packing_end_time`, `started_service_station_names`. שיטות: `is_late(t, config)`, `revenue(config)` | `src/device.py` |
-| סיווג בזמן האירוע | `DELIVERED` או `DELIVERED_LATE` (מסירה ויציאת משלוח), `ABANDONED_AT_INTAKE` (פקיעת סבלנות בקליטה), `FAILED` (כישלון שני). את שאר המכשירים אף אחד לא מסווג | `src/events_stations_*.py` |
+| סיווג בזמן האירוע (תמיד דרך `Device.classify` או `classify_as_delivered`, עם הגנה מסיווג כפול) | `DELIVERED` או `DELIVERED_LATE` (מסירה ויציאת משלוח), `ABANDONED_AT_INTAKE` (פקיעת סבלנות בקליטה), `FAILED` (כישלון שני). את שאר המכשירים אף אחד לא מסווג | `src/events_stations_*.py` |
 | פרמטרים כספיים | `revenue_regular/urgent/store`, `fixed_cost_per_day`, `repair_cost_per_minute`, `spare_parts_cost_by_route`, `packing_cost`, `penalty_abandoned_at_intake`, `penalty_failed`, `penalty_not_completed`, `penalty_late`, `package_cost_per_day` | `src/config.py` |
 | אינווריאנטים | `check_invariants(after_close=True)` בודק גם שלכל מכשיר יש `final_status` | `src/simulation.py` |
 | שלד `Statistics` | שדות ושיטות בלי מימוש | `src/run_statistics.py` |
@@ -42,7 +42,7 @@
 | 2 | עובדים שעדיין משרתים ב-480 | `total_busy_minutes += 480 − service_start_time`, **בלי** `finish_serving`, כדי שהמכשיר יישאר אצלם |
 | 3 | טכנאי שעדיין מתקן (לא חסום) | `device.billable_repair_minutes += 480 − service_start_time` |
 | 4 | טכנאי חסום | `device.blocked_minutes += 480 − device.repair_end_time` |
-| 5 | סיווג כל מי שטרם סווג | `final_status = NOT_COMPLETED`. כולל: מכשיר בתור כלשהו, אצל עובד, בתור המשלוח, לקוח פרטי שטרם הגיע או שעזב וממתין לחזור (אירוע `PickupArrivalEvent` שנשאר ביומן אחרי 480), ומכשיר שממתין לקליטה (סבלנותו לא פקעה, PDF עמ' 6) |
+| 5 | סיווג כל מי שטרם סווג | `device.classify(FinalStatus.NOT_COMPLETED)` (השיטה בודקת שאין סיווג קודם, PD-27). כולל: מכשיר בתור כלשהו, אצל עובד, בתור המשלוח, לקוח פרטי שטרם הגיע או שעזב וממתין לחזור (אירוע `PickupArrivalEvent` שנשאר ביומן אחרי 480), ומכשיר שממתין לקליטה (סבלנותו לא פקעה, PDF עמ' 6) |
 | 6 | חישוב הכנסות, עלויות וקנסות לכל מכשיר | סעיף 4 |
 | 7 | אגרגטים | `status_counts`, סכומים, אורך תור ממוצע לכל תחנה, נצילות |
 | 8 | בדיקת תקינות | `check_every_device_classified_once`, ו-`sim.check_invariants(after_close=True)` בבדיקות |
@@ -109,6 +109,6 @@
 - הערות בקוד ושמות באנגלית. טקסט עברי בדוח ב-`<div dir="rtl">`.
 - דגימות מ-U(0,1) בלבד. אין `np.random` בתוך הסימולציה.
 - כל הנחה שאינה ב-PDF נרשמת כהנחה (`A-nn`) וכל החלטה כ-`PD-nn` דרך `/project-state-log`.
-- מספרי ההחלטות וההנחות האחרונים: `PD-26`, `A-31`, `OQ-18`.
+- מספרי ההחלטות וההנחות האחרונים: `PD-27`, `A-31`, `OQ-19`.
 
 </div>
