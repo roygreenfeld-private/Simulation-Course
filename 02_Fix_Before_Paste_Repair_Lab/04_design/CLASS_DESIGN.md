@@ -84,6 +84,14 @@ Enums (סוג נתונים, לא מחלקות עם התנהגות): `DeviceSourc
 3. **התחנות והתורים נבנים בבנאי של `Simulation`** באמצעות `build_stations()`, לפי `Config`. כך האחריות לבנייה יושבת במקום אחד, והחלפת `Config` מספיקה כדי לקבל מעבדה אחרת.
 - **למה (OOP):** אחריות אחת לכל מחלקה, והפרדה בין המנוע ללוגיקה העסקית (קריטריון ההשלמה של T4). מה שנדחה: `close_day` ב-`Simulation` (לוגיקה עסקית במנוע), ו-`Config` ללא דרך ליצירת וריאנט (נטייה לשכפל קוד לכל חבילה).
 
+## 4א. עדכוני מימוש (T6 ו-T7, 17.12.2026)
+הפירוט המלא ביומן T4, סעיף 34. כאן הסטיות שמשפיעות על כרטיסי ה-CRC:
+1. **`Technician`:** שדה `repairs_before_break` (הסף להפסקה, מ-`Config`), כי `needs_break()` בלי פרמטרים.
+2. **`Event`:** שיטה `describe_subject()`, ו-`__repr__` מציג תחנה, עובד ומכשיר. לצורך trace בלבד.
+3. **`Device`:** `delivery_deadline(config)`, `is_late(delivery_time, config)` ו-`revenue(config)` מקבלות `config`, כי למכשיר אין גישה אליו.
+4. **`Simulation`:** מקבלת מילון `event_classes` (שם → מחלקת אירוע) ופרמטר אופציונלי `sampling_algorithms`, ומוסיפה `prepare_day()`, `get_event_class(name)`, `print_trace()` ו-`check_invariants()`.
+5. **גופי `Station.admit_device`, `start_next_service`, `release_worker` ו-`Technician.take_break_if_needed`** נכתבו ב-T6.
+
 ## 5. שאלות מכוונות ותשובות
 1. **למה `Device` ו-`Customer` נפרדות, ומה קורה אם נאחד?**
    - המכשיר הוא הישות שזורמת במערכת: הוא נכנס לתורים, מקבל הכנסה וקנסות. הלקוח קיים רק אצל מכשיר פרטי, ומחזיק סבלנות וביקורים.
