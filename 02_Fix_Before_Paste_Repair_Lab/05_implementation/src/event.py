@@ -24,9 +24,36 @@ class Event:
     def __lt__(self, other):
         return self._sort_key() < other._sort_key()
 
+    def describe_subject(self):
+        """Text naming the station, worker and device of this event ('' if none).
+
+        Used only by __repr__ (the trace). Events that carry a station, a worker
+        (or technician) or a device attribute are described without any change
+        in the subclass; the device of a service end is the one on the worker.
+        """
+        station = getattr(self, "station", None)
+        worker = getattr(self, "worker", None)
+        if worker is None:
+            worker = getattr(self, "technician", None)
+        device = getattr(self, "device", None)
+        if device is None and worker is not None:
+            device = worker.current_device
+        parts = []
+        if station is not None:
+            parts.append(f"station={station.station_name}")
+        if worker is not None:
+            parts.append(f"worker={worker.worker_number}")
+        if device is not None:
+            parts.append(f"device={device.serial_number}")
+        return ", ".join(parts)
+
     def __repr__(self):
-        return (f"{type(self).__name__}(time={self.event_time:.2f}, "
-                f"priority={self.same_time_priority}, order={self.creation_order})")
+        text = (f"{type(self).__name__}(time={self.event_time:.2f}, "
+                f"priority={self.same_time_priority}, order={self.creation_order}")
+        subject = self.describe_subject()
+        if subject:
+            text += ", " + subject
+        return text + ")"
 
 
 class ServiceEndEvent(Event):

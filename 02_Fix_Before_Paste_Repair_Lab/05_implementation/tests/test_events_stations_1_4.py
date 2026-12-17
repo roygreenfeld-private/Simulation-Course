@@ -107,6 +107,21 @@ def test_no_new_work_from_minute_480():
     assert all(e.event_time > 480 for e in simulation.future_event_list)
 
 
+
+def test_trace_lines_name_station_worker_and_device():
+    """The trace identifies the subject of service-end and patience events."""
+    sim = run_day(seed=1, trace=True)
+    lines = sim.trace_lines
+    service_ends = [l for l in lines if "IntakeEndEvent" in l]
+    assert service_ends
+    assert all("station=intake" in l and "worker=" in l and "device=" in l
+               for l in service_ends)
+    expiries = [l for l in lines if "IntakePatienceExpiryEvent" in l]
+    assert expiries and all("device=" in l for l in expiries)
+    arrivals = [l for l in lines if "PrivateArrivalEvent" in l]
+    assert arrivals and all("device=" not in l for l in arrivals)
+
+
 if __name__ == "__main__":
     tests = [value for name, value in sorted(globals().items()) if name.startswith("test_")]
     for test in tests:
