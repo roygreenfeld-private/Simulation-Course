@@ -12,6 +12,7 @@ from enums import DeviceType, RepairRoute
 
 STATION_NAMES = ("intake", "diagnosis", "short_repair", "complex_repair",
                  "quality_check", "packing", "pickup")
+REPAIR_STATION_NAMES = ("short_repair", "complex_repair")   # the two stations with technicians
 
 
 class Config:

@@ -7,11 +7,16 @@ the 0.8 fast-mode factor) is the REAL code, and only the base values are fixed:
 
     I intake, D diagnosis, R short repair base, C complex repair base, Q quality check.
 
-Two scenario inputs of T7_test_scenarios.md are given by order of calls, because the
-real samplers do not receive the device:
-    urgent_calls  {k: True}  the k-th call (1-based) of sample_event_happens is True
-    routes        {k: route} the k-th call (1-based) of sample_repair_route returns route
-Intake duration can also depend on the device (intake_by_serial).
+Scenario inputs of T7_test_scenarios.md and T8_test_scenarios.md that are given by order
+of calls, because the real samplers do not receive the device:
+    urgent_calls          {k: True}    the k-th call of sample_event_happens is True
+    routes                {k: route}   the k-th call of sample_repair_route returns route
+    device_types_by_serial {k: type}   the k-th call of sample_device_type returns type
+                                       (every device draws its type exactly once, so k = serial)
+    inspection_failures   [True, ...]  the n-th inspection of the run fails if the n-th entry is
+                                       True (no entry left = the inspection passes)
+Durations that depend on the device: intake_by_serial, packing_by_serial, quality_by_serial.
+inspection_calls records every (inspection_number, route) asked, for assertions.
 """
 from enums import DeviceType, RepairRoute
 from sampling_algorithms import SamplingAlgorithms
@@ -23,7 +28,9 @@ class FakeSampling(SamplingAlgorithms):
     def __init__(self, config, arrival_times=(), box_size=3, intake=1.0, diagnosis=1.0,
                  short_repair=10.0, complex_repair=20.0, quality=FROZEN, packing=FROZEN,
                  pickup_arrival_delay=FROZEN, pickup_service=FROZEN,
-                 intake_by_serial=None, urgent_calls=None, routes=None):
+                 intake_by_serial=None, urgent_calls=None, routes=None,
+                 inspection_failures=(), device_types_by_serial=None,
+                 packing_by_serial=None, quality_by_serial=None):
         super().__init__(config, random_source=None)  # no random number is ever drawn
         self.arrival_times = list(arrival_times)
         self.box_size = box_size
@@ -38,15 +45,22 @@ class FakeSampling(SamplingAlgorithms):
         self.intake_by_serial = dict(intake_by_serial or {})
         self.urgent_calls = dict(urgent_calls or {})
         self.routes = dict(routes or {})
+        self.inspection_failures = list(inspection_failures)
+        self.device_types_by_serial = dict(device_types_by_serial or {})
+        self.packing_by_serial = dict(packing_by_serial or {})
+        self.quality_by_serial = dict(quality_by_serial or {})
         self.event_happens_calls = 0
         self.route_calls = 0
+        self.device_type_calls = 0
+        self.inspection_calls = []   # (inspection_number, route) in the order asked
 
     # ---- system layer ----
     def sample_next_private_arrival_time(self, current_time):
         return self.arrival_times.pop(0) if self.arrival_times else None
 
     def sample_device_type(self):
-        return DeviceType.SPEAKER
+        self.device_type_calls += 1
+        return self.device_types_by_serial.get(self.device_type_calls, DeviceType.SPEAKER)
 
     def sample_event_happens(self, probability):
         self.event_happens_calls += 1
@@ -58,6 +72,13 @@ class FakeSampling(SamplingAlgorithms):
     def sample_repair_route(self, device_type):
         self.route_calls += 1
         return self.routes.get(self.route_calls, RepairRoute.SHORT)
+
+    def sample_inspection_failure(self, inspection_number, route):
+        if inspection_number not in (1, 2):
+            raise ValueError(f"inspection_number must be 1 or 2, got {inspection_number}")
+        self.inspection_calls.append((inspection_number, route))
+        index = len(self.inspection_calls) - 1
+        return self.inspection_failures[index] if index < len(self.inspection_failures) else False
 
     # ---- base durations (the station layer multiplies them) ----
     def sample_diagnosis_duration(self):
@@ -84,3 +105,10 @@ class FakeSampling(SamplingAlgorithms):
     # ---- intake can depend on the device ----
     def sample_service_duration_at_intake(self, device):
         return self.intake_by_serial.get(device.serial_number, self.intake)
+
+    # ---- quality and packing can depend on the device ----
+    def sample_service_duration_at_quality_check(self, device):
+        return self.quality_by_serial.get(device.serial_number, self.quality)
+
+    def sample_service_duration_at_packing(self, device):
+        return self.packing_by_serial.get(device.serial_number, self.packing)

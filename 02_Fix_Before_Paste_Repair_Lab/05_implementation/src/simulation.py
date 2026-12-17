@@ -2,15 +2,15 @@ import heapq
 import math
 import random
 
-from config import STATION_NAMES
-from enums import RepairRoute
+from config import REPAIR_STATION_NAMES, STATION_NAMES
+from enums import DeviceSource, RepairRoute
 from event import Event
 from sampling_algorithms import SamplingAlgorithms
+from shipment import Shipment
 from station import Station
 from waiting_queue import WaitingQueue
 from worker import Technician, Worker
 
-REPAIR_STATION_NAMES = ("short_repair", "complex_repair")
 INITIAL_EVENT_NAMES = ("private_arrival", "store_box_arrival", "shipment_departure")
 
 
@@ -25,13 +25,15 @@ class Simulation:
 
     Part 3 of T6: clock, FEL, schedule_event, main loop and the helper
     methods of the T7 contract. Part 4: prepare_day = build_stations +
-    schedule_initial_events.
+    build_shipment + schedule_initial_events.
 
     event_classes maps names to event classes, so the engine does not import
     the T7/T8 modules: the seven station names -> the service-end class of
     that station, "private_arrival", "store_box_arrival" and
-    "shipment_departure" -> the three initial event classes, and
-    "technician_break_end" -> the class scheduled when a technician starts a break.
+    "shipment_departure" -> the three initial event classes,
+    "technician_break_end" -> the class scheduled when a technician starts a break,
+    and "pickup_arrival" and "pickup_patience_expiry" -> the two pickup events that
+    other events create (T8). event_registry.all_event_classes() builds all 13.
     """
 
     def __init__(self, config, seed, sampling_algorithms=None, event_classes=None,
@@ -51,7 +53,7 @@ class Simulation:
         self.stations_by_name = {}  # filled by build_stations (part 4)
         self.all_devices = []
         self.next_device_serial_number = 1
-        self.shipment = None  # T8
+        self.shipment = None  # built by build_shipment (T8)
         self.statistics = None  # T9
 
         self.day_was_run = False
@@ -64,9 +66,20 @@ class Simulation:
     # ---------------- preparing the day (part 4) ----------------
 
     def prepare_day(self):
-        """Build the seven stations and schedule the events known at 00:00."""
+        """Build the seven stations and the shipment, and schedule the events known at 00:00."""
         self.build_stations()
+        self.build_shipment()
         self.schedule_initial_events()
+
+    def build_shipment(self):
+        """Create the waiting room and loading rule of the vehicle to the stores (T4 decision 24).
+
+        The shipment is not a station (no worker, no service time), so it is built
+        here and not in build_stations.
+        """
+        if self.shipment is not None:
+            raise RuntimeError("the shipment was already built")
+        self.shipment = Shipment(self.config)
 
     def build_stations(self):
         """Create the seven stations from the config (workers numbered from 1)."""
@@ -188,6 +201,8 @@ class Simulation:
         problems += self._event_list_problems()
         problems += self._device_registry_problems()
         problems += self._station_problems()
+        problems += self._quality_blocking_problems()
+        problems += self._idle_worker_problems()
         if after_close:
             problems += [f"{d!r} has no final_status after the day closed"
                          for d in self.all_devices if d.final_status is None]
@@ -237,11 +252,70 @@ class Simulation:
                     problems.append(f"{name} worker {worker.worker_number} is on a break "
                                     f"and holds a device")
             for place, device in held:
-                if id(device) not in registered:
-                    problems.append(f"{device!r} at {place} is not in all_devices")
-                if id(device) in places:
-                    problems.append(f"{device!r} is in two places: {places[id(device)]} and {place}")
-                places[id(device)] = place
+                self._register_place(device, place, registered, places, problems)
+        problems += self._shipment_problems(registered, places)
+        for device in self.all_devices:
+            if device.final_status is not None and id(device) in places:
+                problems.append(f"classified device {device!r} ({device.final_status.name}) "
+                                f"is still in {places[id(device)]}")
+        return problems
+
+    @staticmethod
+    def _register_place(device, place, registered, places, problems):
+        if id(device) not in registered:
+            problems.append(f"{device!r} at {place} is not in all_devices")
+        if id(device) in places:
+            problems.append(f"{device!r} is in two places: {places[id(device)]} and {place}")
+        places[id(device)] = place
+
+    def _shipment_problems(self, registered, places):
+        """Only packed store devices that were not classified may wait for the vehicle."""
+        problems = []
+        if self.shipment is None:
+            return problems
+        for device in self.shipment.waiting_queue.waiting_devices:
+            self._register_place(device, "the shipment queue", registered, places, problems)
+            if device.source != DeviceSource.STORE:
+                problems.append(f"{device!r} waits for a shipment but is not a store device")
+            if device.packing_end_time is None:
+                problems.append(f"{device!r} waits for a shipment but was not packed")
+        return problems
+
+    def _quality_blocking_problems(self):
+        """A technician can be blocked only while the quality queue is full.
+
+        Blocking starts only when the queue is full, and the queue shrinks only when the
+        inspector starts the next inspection, which releases the blocked technicians
+        (QualityCheckEndEvent) until it is full again. So after every event, a blocked
+        technician and a queue that is not full never occur together.
+        """
+        quality_station = self.stations_by_name.get("quality_check")
+        if quality_station is None or quality_station.waiting_queue.is_full():
+            return []
+        if not getattr(quality_station.service_end_event_class, "releases_blocked_technicians", False):
+            return []          # a stub event (tests of earlier stations) never releases them
+        problems = []
+        for station_name in REPAIR_STATION_NAMES:
+            station = self.stations_by_name.get(station_name)
+            for technician in (station.workers if station else []):
+                if technician.is_blocked():
+                    problems.append(f"{station_name} technician {technician.worker_number} is "
+                                    f"blocked while the quality queue is not full")
+        return problems
+
+    def _idle_worker_problems(self):
+        """Before minute 480 a station with a waiting device never has a free worker.
+
+        Every event that frees a worker or adds a device calls start_next_service, so a
+        free worker next to a non-empty queue means that a call was forgotten.
+        """
+        problems = []
+        if not self.can_start_work_now():
+            return problems
+        for station in self.stations_by_name.values():
+            if (not station.waiting_queue.is_empty()
+                    and station.find_lowest_numbered_free_worker() is not None):
+                problems.append(f"{station.station_name} has a free worker and a waiting device")
         return problems
 
     # ---------------- contract helpers for T7 / T8 ----------------

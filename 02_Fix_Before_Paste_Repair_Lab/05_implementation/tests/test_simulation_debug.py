@@ -97,9 +97,10 @@ def test_fresh_prepared_day_is_healthy():
 def test_device_in_a_queue_and_another_at_a_worker_is_healthy():
     sim = new_sim()
     a, b = new_device(sim), new_device(sim)
+    for worker in sim.stations_by_name["intake"].workers:      # both clerks busy: a really waits
+        worker.start_serving(new_device(sim), 0)
     sim.stations_by_name["intake"].waiting_queue.add_device(a, 0)
-    worker = sim.stations_by_name["diagnosis"].workers[0]
-    worker.start_serving(b, 0)
+    sim.stations_by_name["diagnosis"].workers[0].start_serving(b, 0)
     sim.check_invariants()
 
 
