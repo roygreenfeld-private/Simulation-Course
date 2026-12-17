@@ -8,17 +8,19 @@ would crash in the middle of a day, at the first event that needs it.
 from events_stations_1_4 import event_classes_for_stations_1_4
 from events_stations_5_7 import event_classes_for_stations_5_7
 
-# The 13 keys of the engine: 7 station names, 3 initial events, 3 events created by other events.
+# The 14 keys of the engine: 7 station names, 3 initial events, 4 events created by other events.
+# 14 keys but 13 event classes: "short_repair" and "complex_repair" share RepairEndEvent.
 EXPECTED_EVENT_CLASS_NAMES = (
     "intake", "diagnosis", "short_repair", "complex_repair",
     "quality_check", "packing", "pickup",
     "private_arrival", "store_box_arrival", "shipment_departure",
-    "technician_break_end", "pickup_arrival", "pickup_patience_expiry",
+    "technician_break_end", "intake_patience_expiry",
+    "pickup_arrival", "pickup_patience_expiry",
 )
 
 
 def all_event_classes():
-    """Event classes of all 13 event types of the lab."""
+    """Event classes of the lab: 14 keys, 13 distinct event classes (T4 decision 28)."""
     classes = event_classes_for_stations_1_4()
     for name, event_class in event_classes_for_stations_5_7().items():
         if name in classes:

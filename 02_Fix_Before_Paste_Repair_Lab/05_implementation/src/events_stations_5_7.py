@@ -46,10 +46,6 @@ class QualityCheckEndEvent(ServiceEndEvent):
     released one at a time, in the order of the end of their repair.
     """
 
-    # Read by Simulation.check_invariants: the rule "a blocked technician exists only
-    # while the quality queue is full" holds only if this release logic is in use.
-    releases_blocked_technicians = True
-
     def hand_over_device(self, simulation, device):
         inspection_number = self._inspection_number_of(device)
         failed = simulation.sampling_algorithms.sample_inspection_failure(

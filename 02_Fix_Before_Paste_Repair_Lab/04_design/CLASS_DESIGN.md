@@ -91,6 +91,10 @@ Enums (סוג נתונים, לא מחלקות עם התנהגות): `DeviceSourc
 3. **`Device`:** `delivery_deadline(config)`, `is_late(delivery_time, config)` ו-`revenue(config)` מקבלות `config`, כי למכשיר אין גישה אליו.
 4. **`Simulation`:** מקבלת מילון `event_classes` (שם → מחלקת אירוע) ופרמטר אופציונלי `sampling_algorithms`, ומוסיפה `prepare_day()`, `get_event_class(name)`, `print_trace()` ו-`check_invariants()`.
 5. **גופי `Station.admit_device`, `start_next_service`, `release_worker` ו-`Technician.take_break_if_needed`** נכתבו ב-T6.
+6. **`Shipment` (T8):** השדה `waiting_queue` (במקום `waiting_devices`), `add_packed_device(device, current_time)` ו-`load_next_shipment(current_time)`. `Simulation.build_shipment()` בונה אותה, ו-`prepare_day()` קוראת לה אחרי `build_stations()`.
+7. **`Simulation.prepare_day()`** בונה את התחנות, את `Shipment` ואת האירועים הראשונים. סעיף 4.3 לעיל, שכתב שהתחנות נבנות בבנאי, הוחלף בכך.
+8. **`event_classes`:** 14 מפתחות ו-13 מחלקות אירוע (`short_repair` ו-`complex_repair` חולקים את `RepairEndEvent`). `IntakePatienceExpiryEvent` רשומה במפתח `intake_patience_expiry`, וכל האירועים יוצרים אירועים אחרים דרך `get_event_class`. המילון נבנה ב-`event_registry.all_event_classes()`.
+9. **`Simulation.check_blocked_technician_rule`:** מתג ציבורי (ברירת מחדל `True`) לאינווריאנט "טכנאי חסום קיים רק כשתור הבדיקה מלא". הוא נכבה רק בבדיקות שמשתמשות באירוע בדיקת איכות מדומה.
 
 ## 5. שאלות מכוונות ותשובות
 1. **למה `Device` ו-`Customer` נפרדות, ומה קורה אם נאחד?**

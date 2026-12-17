@@ -51,6 +51,7 @@ def run_day(seed, trace=False):
     config = Config().create_modified_copy(shipment_departure_times=[])
     simulation = Simulation(config, seed, event_classes=make_event_classes(),
                             trace=trace, check_each_event=True)
+    simulation.check_blocked_technician_rule = False   # the quality event here is a stub
     simulation.prepare_day()
     simulation.run_until_day_end()
     return simulation

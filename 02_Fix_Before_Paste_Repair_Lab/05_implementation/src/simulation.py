@@ -23,9 +23,8 @@ class Simulation:
     know what the events do: it pops the next one and calls process_event
     (polymorphism, T4 decisions 28-29).
 
-    Part 3 of T6: clock, FEL, schedule_event, main loop and the helper
-    methods of the T7 contract. Part 4: prepare_day = build_stations +
-    build_shipment + schedule_initial_events.
+    Besides the clock, the FEL and the main loop, it builds the lab for one day:
+    prepare_day = build_stations + build_shipment + schedule_initial_events.
 
     event_classes maps names to event classes, so the engine does not import
     the T7/T8 modules: the seven station names -> the service-end class of
@@ -33,7 +32,7 @@ class Simulation:
     "shipment_departure" -> the three initial event classes,
     "technician_break_end" -> the class scheduled when a technician starts a break,
     and "pickup_arrival" and "pickup_patience_expiry" -> the two pickup events that
-    other events create (T8). event_registry.all_event_classes() builds all 13.
+    other events create (T8). event_registry.all_event_classes() builds all 14 keys.
     """
 
     def __init__(self, config, seed, sampling_algorithms=None, event_classes=None,
@@ -62,6 +61,10 @@ class Simulation:
         self.trace = trace
         self.trace_lines = []
         self.check_each_event = check_each_event
+        # The rule "a blocked technician exists only while the quality queue is full" holds
+        # only with the real QualityCheckEndEvent. Tests of earlier stations that use a stub
+        # quality event set this to False.
+        self.check_blocked_technician_rule = True
 
     # ---------------- preparing the day (part 4) ----------------
 
@@ -292,8 +295,8 @@ class Simulation:
         quality_station = self.stations_by_name.get("quality_check")
         if quality_station is None or quality_station.waiting_queue.is_full():
             return []
-        if not getattr(quality_station.service_end_event_class, "releases_blocked_technicians", False):
-            return []          # a stub event (tests of earlier stations) never releases them
+        if not self.check_blocked_technician_rule:
+            return []
         problems = []
         for station_name in REPAIR_STATION_NAMES:
             station = self.stations_by_name.get(station_name)

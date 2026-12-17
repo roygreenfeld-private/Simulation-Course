@@ -12,7 +12,7 @@ from events_stations_5_7 import event_classes_for_stations_5_7
 
 
 def test_the_registry_has_exactly_the_13_expected_keys():
-    assert len(EXPECTED_EVENT_CLASS_NAMES) == 13
+    assert len(EXPECTED_EVENT_CLASS_NAMES) == 14
     assert set(all_event_classes()) == set(EXPECTED_EVENT_CLASS_NAMES)
 
 

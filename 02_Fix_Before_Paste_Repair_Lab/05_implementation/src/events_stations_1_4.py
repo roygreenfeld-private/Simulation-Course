@@ -47,7 +47,8 @@ class PrivateArrivalEvent(Event):
         simulation.register_new_device(device)
 
         # 3. patience timer, always: a stale expiry finds the device out of the queue (A-11)
-        simulation.schedule_event(IntakePatienceExpiryEvent(now + patience, device))
+        expiry_class = simulation.get_event_class("intake_patience_expiry")
+        simulation.schedule_event(expiry_class(now + patience, device))
 
         # 4. join the intake queue; a free clerk starts at once
         simulation.stations_by_name["intake"].admit_device(device, simulation)
@@ -165,4 +166,5 @@ def event_classes_for_stations_1_4():
         "short_repair": RepairEndEvent,
         "complex_repair": RepairEndEvent,
         "technician_break_end": TechnicianBreakEndEvent,
+        "intake_patience_expiry": IntakePatienceExpiryEvent,
     }
