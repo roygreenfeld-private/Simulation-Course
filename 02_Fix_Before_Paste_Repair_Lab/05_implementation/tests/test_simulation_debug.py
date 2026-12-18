@@ -33,6 +33,7 @@ def new_sim(**kwargs):
     sim = Simulation(Config(), 1, sampling_algorithms=NamedSampler(),
                      event_classes=make_event_classes(), **kwargs)
     sim.prepare_day()
+    sim.statistics = type("NoStatistics", (), {"close_day": lambda self, simulation: None})()
     return sim
 
 

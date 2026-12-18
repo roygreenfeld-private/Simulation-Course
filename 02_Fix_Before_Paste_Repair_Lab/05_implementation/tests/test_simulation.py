@@ -56,7 +56,9 @@ class FakeStatistics:
 
 @pytest.fixture
 def sim():
-    return Simulation(Config(), seed=1)
+    simulation = Simulation(Config(), seed=1)
+    simulation.statistics = FakeStatistics()      # stub engine tests: no stations, no shipment
+    return simulation
 
 
 @pytest.fixture
@@ -246,8 +248,10 @@ def test_close_day_is_called_once_after_the_loop(sim, log):
     assert sim.statistics.calls == [100]
 
 
-def test_close_day_without_statistics_is_harmless(sim):
-    sim.close_day()
+def test_close_day_without_statistics_is_an_error(sim):
+    sim.statistics = None
+    with pytest.raises(RuntimeError, match="needs sim.statistics"):
+        sim.close_day()
 
 
 # ---------------- helpers ----------------

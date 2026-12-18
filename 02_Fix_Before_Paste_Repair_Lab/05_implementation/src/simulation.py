@@ -4,7 +4,7 @@ import random
 
 from config import (COMPLEX_REPAIR_STATION_NAME, QUALITY_CHECK_STATION_NAME,
                     REPAIR_STATION_NAMES, SHORT_REPAIR_STATION_NAME, STATION_NAMES)
-from enums import DeviceSource, RepairRoute
+from enums import DeviceSource, FinalStatus, RepairRoute
 from event import Event
 from sampling_algorithms import SamplingAlgorithms
 from shipment import Shipment
@@ -182,9 +182,15 @@ class Simulation:
         self.close_day()
 
     def close_day(self):
-        """Single call after the loop (H-13, A-10): no end-of-day event."""
-        if self.statistics is not None:
-            self.statistics.close_day(self)
+        """Single call after the loop (H-13, A-10): no end-of-day event.
+
+        A day without statistics is an error (OQ-17): the run would end with devices
+        that have no final status, and every number would look valid but be wrong.
+        Whoever builds the Simulation sets sim.statistics = Statistics(config).
+        """
+        if self.statistics is None:
+            raise RuntimeError("close_day needs sim.statistics (Statistics(config)); none was set")
+        self.statistics.close_day(self)
 
     # ---------------- debugging: trace and invariants ----------------
 
@@ -199,12 +205,14 @@ class Simulation:
         Checks the state, not the logic of events, so it can run after every
         event in a debugging run. A device may legitimately be in no station
         (delivered, abandoned, waiting for a shipment or for its owner), so
-        the rule is: in at most one place.
+        the rule is: in at most one place. After the closing (after_close=True) a device
+        that was classified NOT_COMPLETED at minute 480 may stay where it was: the closing
+        classifies it but does not move it.
         """
         problems = []
         problems += self._event_list_problems()
         problems += self._device_registry_problems()
-        problems += self._station_problems()
+        problems += self._station_problems(after_close)
         problems += self._quality_blocking_problems()
         problems += self._idle_worker_problems()
         if after_close:
@@ -234,7 +242,7 @@ class Simulation:
             problems.append(f"serial numbers are not 1..n in order: {serials}")
         return problems
 
-    def _station_problems(self):
+    def _station_problems(self, after_close=False):
         problems = []
         registered = {id(d) for d in self.all_devices}
         places = {}  # id(device) -> where it was first seen
@@ -259,7 +267,9 @@ class Simulation:
                 self._register_place(device, place, registered, places, problems)
         problems += self._shipment_problems(registered, places)
         for device in self.all_devices:
-            if device.final_status is not None and id(device) in places:
+            stays_after_close = after_close and device.final_status == FinalStatus.NOT_COMPLETED
+            if (device.final_status is not None and id(device) in places
+                    and not stays_after_close):
                 problems.append(f"classified device {device!r} ({device.final_status.name}) "
                                 f"is still in {places[id(device)]}")
         return problems

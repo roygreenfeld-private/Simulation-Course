@@ -16,6 +16,7 @@ from config import Config
 from enums import DeviceType, FinalStatus, RepairRoute
 from event_registry import all_event_classes
 from fake_sampling import FakeSampling
+from run_statistics import Statistics
 from simulation import Simulation
 from conservation import ConservationCheckedSimulation
 
@@ -33,6 +34,7 @@ def run_scenario(store_box_times=(), workers=None, quality_queue_limit=6,
         config, seed=0, sampling_algorithms=sampling, event_classes=all_event_classes(),
         trace=True, check_each_event=True)
     simulation.prepare_day()
+    simulation.statistics = Statistics(config)
     simulation.run_until_day_end()
     return simulation
 
@@ -90,7 +92,7 @@ def test_t10a_first_failure_full_repeat_repair():
     assert technician.repairs_since_last_break == 2
     assert technician.total_busy_minutes == 16 and technician.is_free()
     assert station(sim, "packing").workers[0].current_device is d     # packing from 29
-    assert d.final_status is None
+    assert d.final_status == FinalStatus.NOT_COMPLETED
     assert [n for n in d.started_service_station_names if n.endswith("repair")] == ["short_repair"]
 
 
@@ -206,7 +208,7 @@ def test_t14_while_away_the_device_is_in_no_station_and_a_return_is_scheduled():
     # A is served in [31, 56] and delivered; B left at 51 and returns at 81 (after the cut-off)
     assert a.final_status == FinalStatus.DELIVERED
     assert station(sim, "pickup").workers[0].current_device is None
-    assert b.final_status is None
+    assert b.final_status == FinalStatus.NOT_COMPLETED
     assert station(sim, "pickup").waiting_queue.is_empty()
     returns = [e for e in in_event_list(sim, "PickupArrivalEvent") if e.device is b]
     assert [e.event_time for e in returns] == [81]
@@ -245,7 +247,7 @@ def test_t16_the_skipped_device_is_still_waiting_between_the_departures():
                        config_changes={"shipment_capacity_units": 3, "day_end_minutes": 100},
                        device_types_by_serial={1: DeviceType.PROJECTOR, 2: DeviceType.PROJECTOR})
     assert serials(sim.shipment.waiting_queue.waiting_devices) == [2]
-    assert device(sim, 2).final_status is None
+    assert device(sim, 2).final_status == FinalStatus.NOT_COMPLETED
 
 
 # ============ T-17: minute 480 ============
@@ -266,7 +268,7 @@ def test_t17a_packing_ends_exactly_at_480_and_is_shipped_at_480():
 def test_t17b_quality_check_ends_at_480_and_packing_does_not_start():
     sim = store_chain(quality=30.0, packing=10.0)
     d = device(sim, 1)
-    assert d.final_status is None
+    assert d.final_status == FinalStatus.NOT_COMPLETED
     assert "packing" not in d.started_service_station_names
     assert serials(station(sim, "packing").waiting_queue.waiting_devices) == [1]
     assert station(sim, "packing").workers[0].is_free()
@@ -286,7 +288,7 @@ def test_t17c_customer_arrives_at_480_joins_the_queue_but_is_not_served():
     assert serials(station(sim, "pickup").waiting_queue.waiting_devices) == [1]
     assert "pickup" not in d.started_service_station_names
     assert [e.event_time for e in in_event_list(sim, "PickupPatienceExpiryEvent")] == [495]
-    assert d.final_status is None
+    assert d.final_status == FinalStatus.NOT_COMPLETED
 
 
 def test_t17c_customer_arriving_after_480_is_never_processed():
@@ -295,7 +297,7 @@ def test_t17c_customer_arriving_after_480_is_never_processed():
     assert d.customer.current_visit_token == 0
     assert [e.event_time for e in in_event_list(sim, "PickupArrivalEvent")] == [481]
     assert station(sim, "pickup").waiting_queue.is_empty()
-    assert d.final_status is None
+    assert d.final_status == FinalStatus.NOT_COMPLETED
 
 
 def test_t17d_pickup_service_ending_exactly_at_480_is_delivered_late():
@@ -306,7 +308,7 @@ def test_t17d_pickup_service_ending_exactly_at_480_is_delivered_late():
 def test_t17e_pickup_service_running_at_480_is_not_finished():
     sim = private_chain(429.0, 40.0)
     d = device(sim, 1)
-    assert d.final_status is None
+    assert d.final_status == FinalStatus.NOT_COMPLETED
     assert station(sim, "pickup").workers[0].current_device is d
 
 
@@ -320,10 +322,11 @@ def test_t18_no_release_at_480():
     technician = station(sim, "short_repair").workers[0]
     assert technician.is_blocked() and technician.current_device is d3
     # devices 1 and 2 are finished (10 + 10); the third service started at 390 and is not
-    # finished, so its minutes are added only at closing (T9)
-    assert (technician.repairs_since_last_break, technician.total_busy_minutes) == (3, 20)
+    # finished: closing adds 480 - 390 = 90, so 20 + 90 = 110
+    assert (technician.repairs_since_last_break, technician.total_busy_minutes) == (3, 110)
     assert technician.service_start_time == 390
-    assert (d3.repair_end_time, d3.blocked_minutes) == (400, 0)
+    # blocked since 400 and never released: closing adds 480 - 400 = 80 (reported, not billed)
+    assert (d3.repair_end_time, d3.blocked_minutes) == (400, 80)
     inspector = station(sim, "quality_check").workers[0]
     assert inspector.is_free() and inspector.total_busy_minutes == 100
     assert serials(station(sim, "quality_check").waiting_queue.waiting_devices) == [2]

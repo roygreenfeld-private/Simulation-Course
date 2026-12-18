@@ -17,6 +17,7 @@ from events_stations_1_4 import (
     DiagnosisEndEvent, IntakeEndEvent, IntakePatienceExpiryEvent, PrivateArrivalEvent,
     RepairEndEvent, StoreBoxArrivalEvent, TechnicianBreakEndEvent,
     event_classes_for_stations_1_4)
+from run_statistics import Statistics
 from simulation import Simulation
 
 
@@ -53,6 +54,7 @@ def run_day(seed, trace=False):
                             trace=trace, check_each_event=True)
     simulation.check_blocked_technician_rule = False   # the quality event here is a stub
     simulation.prepare_day()
+    simulation.statistics = Statistics(config)
     simulation.run_until_day_end()
     return simulation
 

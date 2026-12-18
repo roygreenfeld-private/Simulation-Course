@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
 from config import Config
+from run_statistics import Statistics
 from conservation import ConservationCheckedSimulation
 from enums import FinalStatus
 from event_registry import all_event_classes
@@ -53,6 +54,7 @@ def run_day(config, seed):
         config, seed=seed, sampling_algorithms=sampling, event_classes=all_event_classes(),
         check_each_event=True)
     simulation.prepare_day()
+    simulation.statistics = Statistics(config)
     simulation.run_until_day_end()
     return simulation
 
@@ -85,4 +87,4 @@ def test_shipment_queue_holds_only_unshipped_store_devices_at_day_end():
     for seed in range(15):
         simulation = run_day(config, seed)
         for device in simulation.shipment.waiting_queue.waiting_devices:
-            assert device.final_status is None
+            assert device.final_status == FinalStatus.NOT_COMPLETED   # unshipped at closing

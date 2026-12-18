@@ -364,6 +364,7 @@ def test_small_day_runs_with_invariants_after_every_event():
     classes["technician_break_end"] = StubBreakEnd
     sim = Simulation(cfg, 1, sampling_algorithms=FixedDurations(5.0), event_classes=classes,
                      check_each_event=True)
+    sim.statistics = type("NoStatistics", (), {"close_day": lambda self, simulation: None})()
     sim.build_stations()
     for t in (1, 2, 3, 4, 5, 6):
         sim.schedule_event(StubArrival(t, "short_repair", count=2))

@@ -3,8 +3,8 @@
 Expected values were computed by hand before the code (PD-20); the comments name
 the scenario and the PDF page. FakeSampling fixes every duration and choice.
 T8 does not exist yet: its four event classes are empty test-only stand-ins.
-The "at closing" checks of scenarios 6 and 8 need Statistics.close_day (T9)
-and are not here yet.
+Every day ends with the real Statistics.close_day (T9), so the "at closing" values of
+scenarios 6 and 8 are checked here too.
 Run: python3 -m pytest test_t7_scenarios.py
 """
 import os
@@ -18,6 +18,7 @@ from enums import DeviceSource, DeviceType, FinalStatus, RepairRoute
 from event import Event, ServiceEndEvent
 from events_stations_1_4 import event_classes_for_stations_1_4
 from fake_sampling import FakeSampling
+from run_statistics import Statistics
 from simulation import Simulation
 
 
@@ -64,6 +65,7 @@ def run_scenario(store_box_times=(), workers=None, quality_queue_limit=6, **fake
     simulation = Simulation(config, seed=0, sampling_algorithms=sampling,
                             event_classes=event_classes(), trace=True, check_each_event=True)
     simulation.prepare_day()
+    simulation.statistics = Statistics(config)
     simulation.run_until_day_end()
     return simulation
 
@@ -103,7 +105,7 @@ def test_t1_fifo_and_lowest_numbered_clerk():
     assert device(sim, 1).started_service_station_names == {"intake", "diagnosis"}
     assert device(sim, 2).started_service_station_names == {"intake", "diagnosis"}
     assert device(sim, 3).started_service_station_names == {"intake"}
-    assert all(d.final_status is None for d in sim.all_devices)
+    assert all(d.final_status == FinalStatus.NOT_COMPLETED for d in sim.all_devices)
     assert processed(sim, "IntakePatienceExpiryEvent") == 3   # all three are stale
 
 
@@ -113,7 +115,7 @@ def test_t2a_patience_ends_when_the_clerk_frees_the_customer_stays():
     sim = run_scenario(workers={"intake": 1}, arrival_times=[0.5, 1.0],
                        intake_by_serial={1: 20.5}, diagnosis=1000.0)
     b = device(sim, 2)
-    assert b.final_status is None
+    assert b.final_status == FinalStatus.NOT_COMPLETED
     assert "intake" in b.started_service_station_names
     clerk = station(sim, "intake").workers[0]
     assert clerk.total_busy_minutes == 21.5           # A [0.5,21] + B [21,22]: B started at 21
@@ -140,7 +142,7 @@ def test_t2c_tie_decided_by_priority_not_by_creation_order():
     sim = run_scenario(workers={"intake": 1}, arrival_times=[0.5, 0.7, 1.0],
                        intake_by_serial={1: 9.5, 2: 11.0}, diagnosis=1000.0)
     b = device(sim, 3)                                # A=1 [0.5,10], C=2 [10,21], B=3 waits [1,21]
-    assert b.final_status is None
+    assert b.final_status == FinalStatus.NOT_COMPLETED
     assert "intake" in b.started_service_station_names
     assert station(sim, "intake").workers[0].total_busy_minutes == 21.5   # 9.5 + 11 + 1
     assert abs(station(sim, "intake").waiting_queue.queue_length_time_area - 29.3) < 1e-9
@@ -221,7 +223,10 @@ def test_t6_blocked_on_sixth_repair_takes_no_break():
     assert not technician.is_on_break
     assert technician.is_blocked()
     assert technician.current_device is device(sim, 6)
-    assert technician.total_busy_minutes == 50
+    # 5 repairs of 10 are finished (50); the 6th started at 53 and is still at the desk at 480,
+    # so closing adds 480 - 53 = 427: 477. Blocked since 63: 480 - 63 = 417 (not billed).
+    assert technician.total_busy_minutes == 477
+    assert device(sim, 6).blocked_minutes == 417
     assert device(sim, 6).repair_end_time == 63
     assert device(sim, 6).billable_repair_minutes == 10
     assert processed(sim, "TechnicianBreakEndEvent") == 0
@@ -258,6 +263,25 @@ def test_t8_intake_end_at_480_starts_nothing():
     assert d4.started_service_station_names == set()
     holders = [t.current_device for t in station(sim, "short_repair").workers]
     assert serials(holders) == [1, 2]                 # repairs from 401 and 441
+
+
+# T-8 at closing (T8_handoff_to_T9.md, section 5), all hand-computed before the code:
+#   devices 1-3: intake started -> NOT_COMPLETED with penalty 50; device 4 (store, intake never
+#   started) -> NOT_COMPLETED without a penalty. Billable repair minutes: device 1 repairs from 401
+#   (480 - 401 = 79), device 2 from 441 (480 - 441 = 39). Devices 1 and 2 were diagnosed (SHORT),
+#   so parts 15 each; device 3 has no route yet: no parts.
+#   Costs: 4500 + (2*79 + 15) + (2*39 + 15) = 4766. Penalties: 3 * 50 = 150. Revenue 0.
+def test_t8_closing_penalties_and_billable_minutes():
+    sim = run_scenario(workers={"intake": 1}, store_box_times=[360], box_size=4,
+                       intake=40.0, diagnosis=1.0, short_repair=1000.0)
+    d1, d2, d3, d4 = (device(sim, k) for k in (1, 2, 3, 4))
+    assert all(d.final_status == FinalStatus.NOT_COMPLETED for d in (d1, d2, d3, d4))
+    assert (d1.billable_repair_minutes, d2.billable_repair_minutes) == (79, 39)
+    stats = sim.statistics
+    assert [stats.penalty_of(d) for d in (d1, d2, d3, d4)] == [50, 50, 50, 0]
+    assert [stats.device_costs(d) for d in (d1, d2, d3, d4)] == [173, 93, 0, 0]
+    assert (stats.total_revenue, stats.total_costs, stats.total_penalties) == (0, 4766, 150)
+    assert stats.status_counts[FinalStatus.NOT_COMPLETED] == 4
 
 
 # ---------------- U-1: repair duration multipliers (PDF p.4, p.7; decision 31) ----------------
