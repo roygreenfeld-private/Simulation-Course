@@ -14,7 +14,7 @@ Method: Spec-Driven Development (Understand, Specify, Design, Implement, Validat
 | `03_sampling` | `SAMPLING_METHODS.md` (derivations and validation) | T3 | Not started |
 | `04_design` | `CLASS_DESIGN.md`, `EVENT_SPECIFICATION.md`, `diagrams/` (class diagrams as PNG), `diagram_sources/` (sources and scripts that generate them) | T4, T5 | T4 written, T5 not started |
 | `05_implementation` | `src/` for the engine, stations, finance module and alternatives | T6-T9, T13 | Not started |
-| `06_verification` | `TEST_PLAN.md` | T10 | Not started |
+| `06_verification` | `TEST_PLAN.md`, `T10_report_cells.md`, `sampler_check.py`, `validation_runs.py` | T10 | Done 18.12, pending S2 review |
 | `07_experiments` | `ALTERNATIVES.md`, `KPI_DEFINITIONS.md`, `EXPERIMENT_DESIGN.md`, `results/` | T11, T12, T14-T16 | Not started |
 | `08_report_and_presentation` | Final Colab notebook and presentation | T17-T20 | Not started |
 | `diagrams` | `project_diagrams.html`: interactive project structure, workflow and system process flow (open in a browser) | - | Draft |

@@ -1,0 +1,30 @@
+Current state, 200 independent days (seeds 1000..1199)
+
+(a) inputs that must come back out: analytic vs simulation mean +- 95% half width
+  private devices per day                114.0000   113.3550 +- 1.4807   inside
+  store devices per day                   31.5000    31.4900 +- 0.3652   inside
+  urgent share of private devices          0.2950     0.2953 +- 0.0058   inside
+  speaker share                            0.5000     0.4987 +- 0.0059   inside
+  projector share                          0.2500     0.2527 +- 0.0047   inside
+  camera share                             0.2500     0.2486 +- 0.0052   inside
+  complex share of diagnosed devices       0.3500     0.3552 +- 0.0059   inside
+  mean box size                            4.5000     4.4986 +- 0.0522   inside
+
+(b) offered load rho (mean / peak) vs simulated utilization and mean queue
+  intake          rho  0.35 /  0.41   utilization 0.302   mean queue   0.19
+  diagnosis       rho  0.76 /  0.89   utilization 0.654   mean queue   2.03
+  short_repair    rho  1.39 /  1.64   utilization 0.855   mean queue  21.09
+  complex_repair  rho  1.47 /  1.73   utilization 0.882   mean queue  12.01
+  quality_check   rho  1.92 /  2.27   utilization 0.940   mean queue   4.40
+  packing         rho  0.87 /  1.02   utilization 0.414   mean queue   0.00
+  note: rho uses the arrival rate; stations after a bottleneck get less (packing)
+
+(c) outputs of the day (no analytic value; for T11)
+  blocked minutes              172.650 +- 8.847
+  net daily profit           -1155.579 +- 154.032
+  on-time delivery rate          0.327 +- 0.010
+  share DELIVERED              0.327 +- 0.010
+  share DELIVERED_LATE         0.204 +- 0.006
+  share ABANDONED_AT_INTAKE    0.000 +- 0.000
+  share FAILED                 0.002 +- 0.000
+  share NOT_COMPLETED          0.467 +- 0.007
