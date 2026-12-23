@@ -1,7 +1,7 @@
 """T13, step 1: the table of improvements (PDF p.6-7, "improvement packages").
 
 An IMPROVEMENT is one of the items A..H of the PDF. A PACKAGE is a set of improvements that the
-group chooses to test (T12). This file only describes the improvements as DATA: what each one
+group chose to test. This file only describes the improvements as DATA: what each one
 costs per day and which Config parameters it changes. It does not build a Config (that is
 step 2, build_package_config) and it does not run anything.
 
@@ -26,6 +26,19 @@ from enums import RepairRoute
 MAX_DAILY_COST = 900
 MIN_IMPROVEMENTS = 2
 
+# The packages that the group chose to compare with the current state:
+#   "ABC"  = one more short-repair technician, one more complex-repair technician and a second
+#            quality inspector (760 per day): more staff at the three overloaded stations.
+#   "ACFG" = one more short-repair technician, a second quality inspector, fast mode and
+#            technician training (790 per day): more staff plus a better process; F and G
+#            together use the combined failure probabilities (see COMBINATION_OVERRIDES).
+# The reasons for the choice are in T12_report_cells.md.
+CHOSEN_PACKAGES = ("ABC", "ACFG")
+
+# The table below is the FULL list of the PDF (A..H), kept as data on purpose: a package is
+# built from it, so no code depends on which packages were chosen. D, E and H were not chosen.
+# H (urgent customers first) is not implemented and will not be: building a package that
+# includes it is refused (its "implemented" flag is False).
 IMPROVEMENTS = {
     # A: one more short-repair technician (2 -> 3)
     "A": {
@@ -57,7 +70,7 @@ IMPROVEMENTS = {
         "implemented": True,
         "changes": {"shipment_departure_times": list(range(30, 481, 30))},
     },
-    # F: fast mode. Short repair x 0.8 (also the repeat repair, applied by the sampler, A-07);
+    # F: fast mode. Short repair x 0.8 (also the repeat repair; the sampler applies it);
     #    first failure on the short route 0.12 -> 0.25
     "F": {
         "cost": 150,
@@ -76,9 +89,9 @@ IMPROVEMENTS = {
                                                    RepairRoute.COMPLEX: 0.10},
         },
     },
-    # H: urgent customers first in the repair queues. NOT implemented: building the stations
-    #    raises NotImplementedError (PD-23, OQ-14). It is defined here so that it can be chosen
-    #    later, and the composition step refuses it until "implemented" becomes True.
+    # H: urgent customers first in the repair queues. NOT chosen and NOT implemented: building
+    #    the stations with this flag raises NotImplementedError, and the package builder refuses
+    #    any package that includes H (the flag below is False).
     "H": {
         "cost": 60,
         "implemented": False,
@@ -121,7 +134,7 @@ def normalize_letters(letters):
     not_implemented = [letter for letter in letters if not IMPROVEMENTS[letter]["implemented"]]
     if not_implemented:
         raise NotImplementedError(f"improvement(s) {not_implemented} are not implemented yet "
-                                  "(package H needs the urgent-first queue, PD-23)")
+                                  "(package H needs the urgent-first queue)")
     ordered = tuple(sorted(letters))
     if package_cost(ordered) > MAX_DAILY_COST:
         raise ValueError(f"package {''.join(ordered)} costs {package_cost(ordered)} per day, "
