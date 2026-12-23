@@ -84,6 +84,11 @@ def welch_degrees_of_freedom(values_a, values_b):
         raise ValueError("Welch needs at least 2 runs per alternative")
     part_a = statistics.variance(values_a) / n_a
     part_b = statistics.variance(values_b) / n_b
+    if part_a + part_b == 0:
+        # Both samples are constant (for example blocked minutes of two packages that remove the
+        # blocking, PD-42): the formula is 0/0. The interval has width 0 whatever f is, so use the
+        # pooled value n_a + n_b - 2.
+        return float(n_a + n_b - 2)
     return (part_a + part_b) ** 2 / (part_a ** 2 / (n_a - 1) + part_b ** 2 / (n_b - 1))
 
 

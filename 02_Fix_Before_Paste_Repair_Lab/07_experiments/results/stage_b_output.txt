@@ -1,0 +1,37 @@
+alternatives: 0=current state, 1=ABC, 2=ACFG
+J = 3, C = 3, K = 3
+
+--- plan from the pilots (20 days each) ---
+level 1 current state (pilot): N = 890  net daily profit: mean=-853.535 delta=666.898 N=890, on-time delivery rate: mean=0.311 delta=0.034 N=106, blocked minutes: mean=160.134 delta=32.000 N=92
+level 1 package ABC (pilot): N = 622  net daily profit: mean=7561.084 delta=557.436 N=622, on-time delivery rate: mean=0.853 delta=0.044 N=24, blocked minutes: mean=0.000 delta=0.000 N=20
+level 1 package ACFG (pilot): N = 1397  net daily profit: mean=7554.901 delta=835.693 N=1397, on-time delivery rate: mean=0.794 delta=0.029 N=20, blocked minutes: mean=0.000 delta=0.000 N=20
+level 2 current state (pilot) - package ABC (pilot): N = 1903  net daily profit: diff=-8414.620 delta=975.366 N=1903, on-time delivery rate: diff=-0.542 delta=0.063 N=199, blocked minutes: diff=160.134 delta=38.113 N=130
+level 2 current state (pilot) - package ACFG (pilot): N = 2886  net daily profit: diff=-8408.436 delta=1201.065 N=2886, on-time delivery rate: diff=-0.482 delta=0.050 N=127, blocked minutes: diff=160.134 delta=38.113 N=130
+level 2 package ABC (pilot) - package ACFG (pilot): N = 2578  net daily profit: diff=6.183 delta=1135.178 N=2578, on-time delivery rate: diff=0.060 delta=0.060 N=181, blocked minutes: diff=0.000 delta=0.000 N=20
+N final (equal for all alternatives) = 2886
+
+--- check 1: 2886 days per alternative ---
+level 1, mean of each alternative (alpha/K = 0.01667):
+  current state (final)    net daily profit       mean= -1257.477 delta=  45.550 target=('absolute', 100.0) met=True extra=0
+  current state (final)    on-time delivery rate  mean=     0.323 delta=   0.003 target=('relative', 0.05) met=True extra=0
+  current state (final)    blocked minutes        mean=   167.243 delta=   2.669 target=('absolute', 15.0) met=True extra=0
+  package ABC (final)      net daily profit       mean=  7105.789 delta=  48.708 target=('absolute', 100.0) met=True extra=0
+  package ABC (final)      on-time delivery rate  mean=     0.808 delta=   0.004 target=('relative', 0.05) met=True extra=0
+  package ABC (final)      blocked minutes        mean=     0.137 delta=   0.078 target=('absolute', 15.0) met=True extra=0
+  package ACFG (final)     net daily profit       mean=  7726.695 delta=  52.898 target=('absolute', 100.0) met=True extra=0
+  package ACFG (final)     on-time delivery rate  mean=     0.784 delta=   0.003 target=('relative', 0.05) met=True extra=0
+  package ACFG (final)     blocked minutes        mean=     0.078 delta=   0.042 target=('absolute', 15.0) met=True extra=0
+level 2, difference of every pair (alpha/(K*C) = 0.005556):
+  current state (final) - package ABC (final)    net daily profit       difference= -8363.266 delta=  77.228 beta=100.0 met=True extra=0
+  current state (final) - package ABC (final)    on-time delivery rate  difference=    -0.485 delta=   0.006 beta=0.02 met=True extra=0
+  current state (final) - package ABC (final)    blocked minutes        difference=   167.106 delta=   3.094 beta=15.0 met=True extra=0
+  current state (final) - package ACFG (final)   net daily profit       difference= -8984.173 delta=  80.840 beta=100.0 met=True extra=0
+  current state (final) - package ACFG (final)   on-time delivery rate  difference=    -0.461 delta=   0.005 beta=0.02 met=True extra=0
+  current state (final) - package ACFG (final)   blocked minutes        difference=   167.165 delta=   3.093 beta=15.0 met=True extra=0
+  package ABC (final) - package ACFG (final)   net daily profit       difference=  -620.906 delta=  83.273 beta=100.0 met=True extra=0
+  package ABC (final) - package ACFG (final)   on-time delivery rate  difference=     0.024 delta=   0.006 beta=0.02 met=True extra=0
+  package ABC (final) - package ACFG (final)   blocked minutes        difference=     0.059 delta=   0.103 beta=15.0 met=True extra=0
+
+all targets met
+
+saved results/stage_b_days_0..2.csv (2886 days each)

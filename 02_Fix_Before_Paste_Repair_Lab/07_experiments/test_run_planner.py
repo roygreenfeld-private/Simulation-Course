@@ -174,3 +174,17 @@ def test_seed_ranges_do_not_overlap():
 
 def test_pilot_of_the_current_state_is_the_t11_range():
     assert rp.pilot_first_seed(0) == ba.FIRST_SEED == 5000
+
+
+def test_welch_of_two_constant_samples_has_zero_width_instead_of_dividing_by_zero():
+    """Two packages that both remove the blocking: every day has 0 blocked minutes (PD-42)."""
+    zeros = [0.0] * 20
+    assert rp.welch_degrees_of_freedom(zeros, zeros) == 38
+    assert rp.welch_half_width(zeros, zeros, 0.05 / 9) == 0.0
+
+
+def test_welch_with_one_constant_sample_still_uses_the_formula():
+    constant, varying = [0.0] * 20, [float(i) for i in range(20)]
+    f = rp.welch_degrees_of_freedom(constant, varying)
+    assert f == pytest.approx(19)                 # only the varying sample contributes
+    assert rp.welch_half_width(constant, varying, 0.05) > 0

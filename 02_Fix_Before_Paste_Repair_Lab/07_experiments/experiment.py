@@ -38,10 +38,16 @@ PROFIT_BEFORE_PACKAGE_COST = "profit before package cost"   # kept to check OQ-2
 
 INITIAL_REPLICATIONS = run_planner.N0       # n0 = 20 (A-38)
 
-# Precision targets of PD-38. For the mean of ONE alternative: profit in absolute shekels (a mean
-# close to 0 makes a relative target explode), the other two relative. For the DIFFERENCE between
+# Precision targets of PD-38 and PD-42. For the mean of ONE alternative: profit in absolute shekels
+# (a mean close to 0 makes a relative target explode), blocked minutes absolute (PD-42), on-time rate
+# relative. For the DIFFERENCE between
 # two alternatives: absolute for all three (a difference can be close to 0).
 PROFIT_PRECISION_SHEKELS = 100.0
+# PD-42: blocked minutes also get an ABSOLUTE target for the mean of one alternative. Both chosen
+# packages remove the blocking completely (mean 0, standard deviation 0 in every pilot day), and a
+# relative target is undefined for a mean of 0. 15 minutes is the same size as the target of the
+# difference (DIFFERENCE_TARGETS).
+BLOCKED_PRECISION_MINUTES = 15.0
 DIFFERENCE_TARGETS = {PROFIT: 100.0, ON_TIME: 0.02, BLOCKED: 15.0}
 
 # Which direction is better, to read an interval of a difference (T16).
@@ -113,10 +119,11 @@ class Experiment:
     # ------------------------------------------------------------ how many days (level 1)
 
     def precision_targets(self):
-        """Targets for the MEAN of this alternative (PD-38): profit absolute, the rest relative."""
+        """Targets for the MEAN of this alternative (PD-38, PD-42): profit and blocked minutes
+        absolute, the on-time rate relative."""
         targets = {PROFIT: ("absolute", PROFIT_PRECISION_SHEKELS),
                    ON_TIME: ("relative", self.relative_precision_gamma),
-                   BLOCKED: ("relative", self.relative_precision_gamma)}
+                   BLOCKED: ("absolute", BLOCKED_PRECISION_MINUTES)}
         return {name: targets[name] for name in self.metric_names}
 
     def compute_required_replications(self, targets=None):

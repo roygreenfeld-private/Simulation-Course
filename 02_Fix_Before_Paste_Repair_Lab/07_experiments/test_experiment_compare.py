@@ -57,14 +57,14 @@ def test_default_precision_targets_are_those_of_pd_38():
     assert fake_experiment("a", 1).precision_targets() == {
         "net daily profit": ("absolute", 100.0),
         "on-time delivery rate": ("relative", 0.05),
-        "blocked minutes": ("relative", 0.05)}
+        "blocked minutes": ("absolute", 15.0)}      # PD-42: a relative target is undefined at 0
 
 
 def test_required_runs_match_the_formulas_of_the_course_computed_here():
     experiment = fake_experiment("a", 1)
     table, n_required = experiment.compute_required_replications()
     n0, alpha_i = 20, 0.05 / 3                       # K = 3 measures (video 48)
-    gamma_prime = 0.05 / 1.05                        # relative targets (videos 50-52)
+    gamma_prime = 0.05 / 1.05                        # relative target (videos 50-52)
 
     def delta_of(values):
         return t_value(alpha_i, n0 - 1) * statistics.stdev(values) / math.sqrt(n0)
@@ -73,10 +73,13 @@ def test_required_runs_match_the_formulas_of_the_course_computed_here():
     expected_profit = max(n0, math.ceil(n0 * (delta_of(profit) / 100) ** 2))
     assert table["net daily profit"]["n_required"] == expected_profit
 
-    for metric in ("on-time delivery rate", "blocked minutes"):
-        values = [r[metric] for r in experiment.daily_rows]
-        ratio = (delta_of(values) / abs(statistics.fmean(values))) / gamma_prime
-        assert table[metric]["n_required"] == max(n0, math.ceil(n0 * ratio ** 2))
+    values = [r["on-time delivery rate"] for r in experiment.daily_rows]
+    ratio = (delta_of(values) / abs(statistics.fmean(values))) / gamma_prime
+    assert table["on-time delivery rate"]["n_required"] == max(n0, math.ceil(n0 * ratio ** 2))
+
+    blocked = [r["blocked minutes"] for r in experiment.daily_rows]           # absolute, PD-42
+    assert table["blocked minutes"]["n_required"] == max(
+        n0, math.ceil(n0 * (delta_of(blocked) / 15.0) ** 2))
 
     assert n_required == max(entry["n_required"] for entry in table.values())
 
@@ -92,10 +95,22 @@ def test_required_runs_use_the_gamma_of_the_experiment_only_for_relative_targets
     strict.relative_precision_gamma = 0.01
     table_strict, _ = strict.compute_required_replications()
     table_loose, _ = loose.compute_required_replications()
-    for metric in ("on-time delivery rate", "blocked minutes"):
-        assert table_strict[metric]["n_required"] > table_loose[metric]["n_required"]
-    # profit has an absolute target (100 shekels): gamma does not touch it
+    assert (table_strict["on-time delivery rate"]["n_required"]
+            > table_loose["on-time delivery rate"]["n_required"])
+    # profit and blocked minutes have absolute targets (100 shekels, 15 minutes): gamma does not touch them
     assert table_strict["net daily profit"] == table_loose["net daily profit"]
+    assert table_strict["blocked minutes"] == table_loose["blocked minutes"]
+
+
+def test_an_alternative_with_no_blocking_at_all_can_be_planned_pd_42():
+    """Both chosen packages had mean 0 and standard deviation 0 in every pilot day. With a relative
+    target that raised ValueError; with the absolute target the measure needs only the n0 days."""
+    experiment = fake_experiment("a", 1, blocked=(0, 0))
+    assert set(experiment.values_of("blocked minutes")) == {0.0}
+    table, n_required = experiment.compute_required_replications()
+    assert table["blocked minutes"]["n_required"] == 20          # n0, never fewer
+    assert table["blocked minutes"]["delta"] == 0
+    assert n_required == max(entry["n_required"] for entry in table.values())
 
 
 def test_required_runs_use_the_significance_level_of_the_experiment():
