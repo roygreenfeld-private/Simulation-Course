@@ -1,0 +1,11 @@
+2886 days per alternative, identical to the saved days of stage B
+J = 3, C = 3, K = 3, alpha_i = alpha/(K*C) = 0.005556
+package ABC (final) - current state (final) | net daily profit: 8363.266 +- 77.228 [8286.038, 8440.494] -> better: package ABC (final)
+package ABC (final) - current state (final) | on-time delivery rate: 0.485 +- 0.006 [0.479, 0.490] -> better: package ABC (final)
+package ABC (final) - current state (final) | blocked minutes: -167.106 +- 3.094 [-170.200, -164.012] -> better: package ABC (final)
+package ACFG (final) - current state (final) | net daily profit: 8984.173 +- 80.840 [8903.332, 9065.013] -> better: package ACFG (final)
+package ACFG (final) - current state (final) | on-time delivery rate: 0.461 +- 0.005 [0.456, 0.466] -> better: package ACFG (final)
+package ACFG (final) - current state (final) | blocked minutes: -167.165 +- 3.093 [-170.258, -164.072] -> better: package ACFG (final)
+package ACFG (final) - package ABC (final) | net daily profit: 620.906 +- 83.273 [537.634, 704.179] -> better: package ACFG (final)
+package ACFG (final) - package ABC (final) | on-time delivery rate: -0.024 +- 0.006 [-0.030, -0.018] -> better: package ABC (final)
+package ACFG (final) - package ABC (final) | blocked minutes: -0.059 +- 0.103 [-0.162, 0.043] -> no significant difference
