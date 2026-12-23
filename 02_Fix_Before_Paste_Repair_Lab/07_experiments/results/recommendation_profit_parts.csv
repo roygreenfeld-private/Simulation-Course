@@ -1,0 +1,34 @@
+alternative a,alternative b,part,contribution to a - b
+package ABC (final),current state (final),revenue,9030.426195426197
+package ABC (final),current state (final),fixed cost,0.0
+package ABC (final),current state (final),repair labor,-1560.0566950322827
+package ABC (final),current state (final),spare parts,-1112.3804573804573
+package ABC (final),current state (final),packing,-216.47262647262647
+package ABC (final),current state (final),penalty abandoned,0.0
+package ABC (final),current state (final),penalty failed,-32.86902286902287
+package ABC (final),current state (final),penalty late,353.79071379071377
+package ABC (final),current state (final),penalty not completed,2660.828135828136
+package ABC (final),current state (final),package cost,-760.0
+package ABC (final),current state (final),total,8363.266243290662
+package ACFG (final),current state (final),revenue,8390.873180873179
+package ACFG (final),current state (final),fixed cost,0.0
+package ACFG (final),current state (final),repair labor,-569.7521567932968
+package ACFG (final),current state (final),spare parts,-661.3149688149688
+package ACFG (final),current state (final),packing,-193.038115038115
+package ACFG (final),current state (final),penalty abandoned,0.0
+package ACFG (final),current state (final),penalty failed,-27.2972972972973
+package ACFG (final),current state (final),penalty late,363.1670131670132
+package ACFG (final),current state (final),penalty not completed,2471.5349965349965
+package ACFG (final),current state (final),package cost,-790.0
+package ACFG (final),current state (final),total,8984.172652631492
+package ACFG (final),package ABC (final),revenue,-639.5530145530174
+package ACFG (final),package ABC (final),fixed cost,0.0
+package ACFG (final),package ABC (final),repair labor,990.304538238986
+package ACFG (final),package ABC (final),spare parts,451.0654885654885
+package ACFG (final),package ABC (final),packing,23.434511434511478
+package ACFG (final),package ABC (final),penalty abandoned,0.0
+package ACFG (final),package ABC (final),penalty failed,5.5717255717255725
+package ACFG (final),package ABC (final),penalty late,9.376299376299386
+package ACFG (final),package ABC (final),penalty not completed,-189.29313929313935
+package ACFG (final),package ABC (final),package cost,-30.0
+package ACFG (final),package ABC (final),total,620.9064093408315

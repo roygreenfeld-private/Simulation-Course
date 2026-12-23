@@ -1,0 +1,128 @@
+2886 days per alternative, identical to the saved days of stage B
+alternatives: current state (final) | package ABC (final) | package ACFG (final)
+
+Money, mean per day
+  revenue                      13105.5     22135.9     21496.4
+  fixed cost                    4500.0      4500.0      4500.0
+  repair labor                  2998.2      4558.2      3567.9
+  spare parts                   2482.7      3595.1      3144.0
+  packing                        318.0       534.4       511.0
+  penalty abandoned                0.0         0.0         0.0
+  penalty failed                  19.9        52.7        47.2
+  penalty late                   593.8       240.0       230.6
+  penalty not completed         3450.4       789.6       978.9
+  package cost                     0.0       760.0       790.0
+  profit                       -1257.5      7105.8      7726.7
+
+Contribution of every part to the difference in profit
+  package ABC (final) - current state (final)
+    revenue                    +9030.4
+    fixed cost                    +0.0
+    repair labor               -1560.1
+    spare parts                -1112.4
+    packing                     -216.5
+    penalty abandoned             +0.0
+    penalty failed               -32.9
+    penalty late                +353.8
+    penalty not completed      +2660.8
+    package cost                -760.0
+    total                      +8363.3
+  package ACFG (final) - current state (final)
+    revenue                    +8390.9
+    fixed cost                    +0.0
+    repair labor                -569.8
+    spare parts                 -661.3
+    packing                     -193.0
+    penalty abandoned             +0.0
+    penalty failed               -27.3
+    penalty late                +363.2
+    penalty not completed      +2471.5
+    package cost                -790.0
+    total                      +8984.2
+  package ACFG (final) - package ABC (final)
+    revenue                     -639.6
+    fixed cost                    +0.0
+    repair labor                +990.3
+    spare parts                 +451.1
+    packing                      +23.4
+    penalty abandoned             +0.0
+    penalty failed                +5.6
+    penalty late                  +9.4
+    penalty not completed       -189.3
+    package cost                 -30.0
+    total                       +620.9
+
+Segments: devices per day, revenue per day, share of the segment per outcome
+  all: all
+    current state (final)         145.6    13105  on time  32.0%  late  20.4%  not completed  47.4%  failed   0.2%  abandoned   0.0%
+    package ABC (final)           145.5    22136  on time  80.3%  late   8.2%  not completed  10.9%  failed   0.6%  abandoned   0.0%
+    package ACFG (final)          145.5    21496  on time  78.1%  late   7.9%  not completed  13.5%  failed   0.5%  abandoned   0.0%
+  group: regular
+    current state (final)          80.4     6761  on time  34.5%  late  18.0%  not completed  47.2%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            80.4    11357  on time  86.1%  late   2.2%  not completed  11.1%  failed   0.6%  abandoned   0.0%
+    package ACFG (final)           80.3    11041  on time  80.8%  late   5.1%  not completed  13.6%  failed   0.5%  abandoned   0.0%
+  group: urgent
+    current state (final)          33.6     4048  on time  14.4%  late  37.9%  not completed  47.5%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            33.7     6837  on time  58.1%  late  30.2%  not completed  11.1%  failed   0.6%  abandoned   0.0%
+    package ACFG (final)           33.6     6646  on time  65.0%  late  20.9%  not completed  13.6%  failed   0.5%  abandoned   0.0%
+  group: store
+    current state (final)          31.5     2297  on time  44.3%  late   7.7%  not completed  47.7%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            31.5     3942  on time  89.1%  late   0.3%  not completed   9.9%  failed   0.6%  abandoned   0.0%
+    package ACFG (final)           31.5     3808  on time  85.1%  late   1.3%  not completed  13.1%  failed   0.5%  abandoned   0.0%
+  device type: speaker
+    current state (final)          72.4     6545  on time  32.3%  late  20.3%  not completed  47.2%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            72.9    11130  on time  81.2%  late   7.8%  not completed  10.5%  failed   0.6%  abandoned   0.0%
+    package ACFG (final)           72.8    11165  on time  83.0%  late   6.3%  not completed  10.2%  failed   0.6%  abandoned   0.0%
+  device type: projector
+    current state (final)          36.6     3272  on time  31.3%  late  20.7%  not completed  47.7%  failed   0.3%  abandoned   0.0%
+    package ABC (final)            36.3     5483  on time  78.9%  late   8.9%  not completed  11.5%  failed   0.7%  abandoned   0.0%
+    package ACFG (final)           36.3     5061  on time  70.6%  late  10.5%  not completed  18.4%  failed   0.5%  abandoned   0.0%
+  device type: camera
+    current state (final)          36.6     3289  on time  32.1%  late  20.2%  not completed  47.5%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            36.3     5523  on time  80.0%  late   8.5%  not completed  10.9%  failed   0.6%  abandoned   0.0%
+    package ACFG (final)           36.4     5271  on time  75.7%  late   8.7%  not completed  15.1%  failed   0.5%  abandoned   0.0%
+  route: short
+    current state (final)          94.4     8548  on time  32.8%  late  19.9%  not completed  47.1%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            94.5    14639  on time  83.3%  late   6.9%  not completed   9.3%  failed   0.5%  abandoned   0.0%
+    package ACFG (final)           94.4    15800  on time  95.3%  late   2.2%  not completed   1.9%  failed   0.7%  abandoned   0.0%
+  route: complex
+    current state (final)          51.2     4557  on time  30.5%  late  21.3%  not completed  47.9%  failed   0.3%  abandoned   0.0%
+    package ABC (final)            51.0     7497  on time  74.7%  late  10.8%  not completed  13.7%  failed   0.8%  abandoned   0.0%
+    package ACFG (final)           51.0     5697  on time  46.3%  late  18.6%  not completed  34.9%  failed   0.2%  abandoned   0.0%
+  group and route: regular short
+    current state (final)          52.1     4410  on time  35.3%  late  17.6%  not completed  47.0%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            52.2     7508  on time  88.7%  late   1.3%  not completed   9.6%  failed   0.5%  abandoned   0.0%
+    package ACFG (final)           52.1     8093  on time  97.0%  late   0.1%  not completed   2.1%  failed   0.7%  abandoned   0.0%
+  group and route: regular complex
+    current state (final)          28.3     2351  on time  33.0%  late  18.9%  not completed  47.8%  failed   0.3%  abandoned   0.0%
+    package ABC (final)            28.2     3849  on time  81.5%  late   3.8%  not completed  13.9%  failed   0.8%  abandoned   0.0%
+    package ACFG (final)           28.3     2949  on time  51.0%  late  14.2%  not completed  34.7%  failed   0.2%  abandoned   0.0%
+  group and route: urgent short
+    current state (final)          21.8     2639  on time  15.4%  late  37.2%  not completed  47.2%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            21.8     4515  on time  63.3%  late  26.6%  not completed   9.6%  failed   0.5%  abandoned   0.0%
+    package ACFG (final)           21.9     4882  on time  88.1%  late   9.0%  not completed   2.2%  failed   0.7%  abandoned   0.0%
+  group and route: urgent complex
+    current state (final)          11.8     1409  on time  12.5%  late  39.2%  not completed  47.9%  failed   0.3%  abandoned   0.0%
+    package ABC (final)            11.8     2322  on time  48.4%  late  36.9%  not completed  13.9%  failed   0.8%  abandoned   0.0%
+    package ACFG (final)           11.8     1765  on time  22.1%  late  43.0%  not completed  34.7%  failed   0.2%  abandoned   0.0%
+  group and route: store short
+    current state (final)          20.4     1499  on time  45.0%  late   7.5%  not completed  47.4%  failed   0.2%  abandoned   0.0%
+    package ABC (final)            20.5     2616  on time  91.1%  late   0.2%  not completed   8.3%  failed   0.5%  abandoned   0.0%
+    package ACFG (final)           20.5     2825  on time  98.4%  late   0.0%  not completed   0.9%  failed   0.7%  abandoned   0.0%
+  group and route: store complex
+    current state (final)          11.1      797  on time  43.1%  late   8.3%  not completed  48.3%  failed   0.3%  abandoned   0.0%
+    package ABC (final)            11.0     1326  on time  85.6%  late   0.6%  not completed  13.0%  failed   0.8%  abandoned   0.0%
+    package ACFG (final)           11.0      984  on time  60.3%  late   3.7%  not completed  35.8%  failed   0.2%  abandoned   0.0%
+
+Repair work per route: repairs started / billed minutes, mean per day
+  short                 60.9 /   718.1      92.2 /  1123.5      94.3 /   946.0
+  complex               34.9 /   781.0      49.2 /  1155.6      38.4 /   838.0
+
+Stations: utilization / mean queue length
+  intake              0.303 /   0.19    0.303 /   0.19    0.303 /   0.19
+  diagnosis           0.662 /   2.18    0.663 /   2.23    0.662 /   2.19
+  short_repair        0.855 /  21.68    0.780 /   6.56    0.657 /   2.73
+  complex_repair      0.881 /  11.65    0.803 /   4.13    0.873 /   9.66
+  quality_check       0.938 /   4.39    0.784 /   0.71    0.737 /   0.60
+  packing             0.413 /   0.00    0.694 /   0.32    0.664 /   0.30
+  pickup              0.219 /   0.02    0.368 /   0.10    0.357 /   0.09
