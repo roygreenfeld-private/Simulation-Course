@@ -143,9 +143,11 @@ def test_comparison_plan_uses_the_stricter_alpha_and_needs_more_runs():
 
 # ---------------------------------------------------------------- the formula on synthetic data
 
-def test_formula_hits_the_target_about_half_the_time_by_design():
+def test_formula_lands_close_to_the_target():
     """The plan keeps s and t from the pilot, so the achieved half width is close to beta
-    but not exactly it: this is why precision_met is checked again after the extra runs."""
+    but not exactly it: this is why precision_met is checked again after the extra runs.
+    The median ratio is slightly below 1, because t of the pilot (19 df) is larger than t of
+    the full run, so the plan is a little conservative."""
     beta, ratios = 100.0, []
     for replication in range(40):
         rng = random.Random(1000 + replication)
@@ -160,7 +162,8 @@ def test_formula_hits_the_target_about_half_the_time_by_design():
 
 def test_seed_ranges_do_not_overlap():
     days = 99_999                                   # the largest N the ranges allow
-    ranges = [rp.VALIDATION_SEEDS, (rp.PLANNER_CHECK_FIRST_SEED, rp.PLANNER_CHECK_FIRST_SEED + days)]
+    ranges = [rp.VALIDATION_SEEDS, (rp.PLANNER_CHECK_FIRST_SEED, rp.PLANNER_CHECK_FIRST_SEED + days),
+              (rp.SECOND_PILOT_FIRST_SEED, rp.SECOND_PILOT_FIRST_SEED + rp.N0 - 1)]
     for j in range(5):                              # current state and up to 4 packages
         ranges.append((rp.pilot_first_seed(j), rp.pilot_first_seed(j) + rp.N0 - 1))
         ranges.append((rp.final_first_seed(j), rp.final_first_seed(j) + days))

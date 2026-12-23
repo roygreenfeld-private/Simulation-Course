@@ -34,6 +34,7 @@ GAMMA = 0.05     # relative precision (assumption A-38)
 # Alternative j: 0 = current state, 1..P = packages.
 VALIDATION_SEEDS = (1000, 1199)    # T10, taken
 PLANNER_CHECK_FIRST_SEED = 9_000_000  # checks of this file on the real simulation
+SECOND_PILOT_FIRST_SEED = 9_500_000   # second pilot of the current state (indicative comparison)
 
 
 def pilot_first_seed(alternative_index):

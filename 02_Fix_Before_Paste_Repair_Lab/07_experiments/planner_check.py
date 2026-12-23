@@ -5,7 +5,7 @@ Current state only (no packages exist yet). Steps:
   2. run N fresh days (seeds from PLANNER_CHECK_FIRST_SEED, never reused);
   3. check the condition on the N days; if it fails, plan the next batch (video 50-52 loop);
   4. indicative plan for a COMPARISON: the pilot of the current state against a second pilot of the
-     same system (seeds 6000..6019). The true difference is 0, so this only shows the size of N.
+     same system (seeds 9500000..9500019). The true difference is 0, so this only shows the size of N.
 
 Run from this folder:  python3 planner_check.py [beta_profit]
 """
@@ -46,7 +46,14 @@ def main(beta_profit=100.0):
             break
         batch = missing
 
-    other = ba.run_many_days(rp.N0, rp.pilot_first_seed(1))
+    # why profit has an absolute target: how many days the relative one would have needed
+    profit = [row["net daily profit"] for row in rows]
+    n_relative = rp.required_runs(len(profit), sum(profit) / len(profit),
+                                  rp.mean_half_width(profit, alpha_i), ("relative", rp.GAMMA))
+    print(f"\nrelative precision for profit, estimated from these {len(rows)} days: N = {n_relative}")
+
+    # seeds of their own: 6000.. belongs to the pilot of package 1 (A-41)
+    other = ba.run_many_days(rp.N0, rp.SECOND_PILOT_FIRST_SEED)
     print("\nindicative comparison plan (same system twice, C = 3 comparisons, beta on the difference):")
     absolute = {"net daily profit": beta_profit, "on-time delivery rate": 0.02, "blocked minutes": 15.0}
     cmp_table, cmp_n = rp.plan_comparison(pilot, other, absolute, number_of_comparisons=3)

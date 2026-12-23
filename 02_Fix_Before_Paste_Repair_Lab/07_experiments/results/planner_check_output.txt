@@ -7,8 +7,10 @@ after 890 days:
   on-time delivery rate    mean=     0.321  delta=   0.005  met=True  extra runs=0
   blocked minutes          mean=   166.978  delta=   4.737  met=True  extra runs=0
 
+relative precision for profit, estimated from these 890 days: N = 1636
+
 indicative comparison plan (same system twice, C = 3 comparisons, beta on the difference):
-  net daily profit         difference=   84.643  delta= 1046.332  N=2190  (beta=100.0)
-  on-time delivery rate    difference=   -0.018  delta=    0.060  N=181  (beta=0.02)
-  blocked minutes          difference=   16.260  delta=   60.607  N=327  (beta=15.0)
-  N per alternative for the comparison = 2190
+  net daily profit         difference=  715.276  delta= 1047.725  N=2196  (beta=100.0)
+  on-time delivery rate    difference=   -0.009  delta=    0.056  N=155  (beta=0.02)
+  blocked minutes          difference=   -3.793  delta=   57.022  N=290  (beta=15.0)
+  N per alternative for the comparison = 2196
