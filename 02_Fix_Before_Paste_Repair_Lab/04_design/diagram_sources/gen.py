@@ -152,7 +152,7 @@ def part_a():
                              '+ ... (all other lab parameters)'], ['+ create_modified_copy(changes) : Config'], c1, y1, W)
     exp = p.klass('Experiment', ['+ experiment_name : str', '+ replication_count : int', '+ metric_names : list[str]', '+ base_random_seed : int',
                                  '+ significance_level : float', '+ relative_precision_gamma : float'],
-                  ['+ run_initial_replications()', '+ add_replications(extra_count)', '+ compare_with(other_experiment)',
+                  ['+ run_initial_replications()', '+ add_replications(extra_count)', '+ compare_with(other_experiment, C)',
                    '+ compute_required_replications()'], c3, y1, W)
     y2 = y1 + max(cfg['h'], exp['h']) + 110
     sim = p.klass('Simulation', ['+ current_time : float', '+ next_creation_order : int', '+ next_device_serial_number : int'],
